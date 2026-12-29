@@ -1,0 +1,10 @@
+# Keep supplied inputs and the existing planning drafts in their current format.
+01-investor-marketplace.md
+data/
+PLAN.md
+DATA_REPORT.md
+package-lock.json
+dist/
+coverage/
+playwright-report/
+test-results/
