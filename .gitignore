@@ -1,5 +1,7 @@
 node_modules/
 dist/
+*.tsbuildinfo
+npm-debug.log*
 coverage/
 playwright-report/
 test-results/
@@ -7,3 +9,7 @@ test-results/
 .env
 .env.*
 !.env.example
+
+# OS metadata
+.DS_Store
+Thumbs.db
