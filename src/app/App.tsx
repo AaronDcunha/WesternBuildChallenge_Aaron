@@ -11,6 +11,7 @@ function AppLayout() {
           <Link to="/" className="text-lg font-semibold">
             Investor Marketplace
           </Link>
+
           <nav aria-label="Primary" className="flex flex-wrap gap-2">
             <NavLink
               to="/"
@@ -36,6 +37,7 @@ function AppLayout() {
           </nav>
         </div>
       </header>
+
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Outlet />
       </main>
@@ -50,6 +52,7 @@ function NotFoundPage() {
         title="Page not found"
         description="This address does not match a marketplace page."
       />
+
       <Link className="mt-4 inline-block underline" to="/">
         Back to Browse
       </Link>
@@ -80,6 +83,7 @@ export function App() {
             />
           }
         />
+
         {import.meta.env.DEV && (
           <Route path="dev/theme" element={<ThemePreviewPage />} />
         )}

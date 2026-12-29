@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0 is complete. B1 implementation and its exit checks are complete, pending review. B2–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0 and B1 are complete. The B2 financial engine and its exit checks are ready for review. B3–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -41,7 +41,7 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 
 ## B1 · Catalog validation
 
-**Verification.** After switching the field parsers to Zod, 64 validator cases and one adapter integration case passed. The full Vitest run passed 73 cases. The adapter returned 30 unique listings and no diagnostics, with all 540 values matching the supplied CSV. See the [B1 report and reproduction commands](DATA_REPORT.md#b1-validation-report).
+**Complete.** Commit `7e90ae8` contains the catalog validator and Zod integration. After switching the field parsers to Zod, 64 validator cases and one adapter integration case passed. The full Vitest run passed 73 cases. The adapter returned 30 unique listings and no diagnostics, with all 540 values matching the supplied CSV. See the [B1 report and reproduction commands](DATA_REPORT.md#b1-validation-report).
 
 **Deliver** a typed normalized listing, Zod schemas for raw listing fields, and a bundled JSON adapter with row and field diagnostics. Preserve source files and stable IDs. Keep valid records usable when part of the input is incomplete.
 
@@ -52,6 +52,8 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 - An unavailable financial field reaches the normalized model as unavailable with a reason. Show that it cannot silently turn into a zero input in B2.
 
 ## B2 · Financial engine
+
+**Verification.** The 66 finance and catalog-finance cases and the full 140-case Vitest suite passed. The worked Base and stress-scenario calculations and the audited leads for both strategies reconcile with the engine. See the [B2 verification report](DATA_REPORT.md#b2-financial-engine-verification) for results and reproduction commands.
 
 **Deliver** pure Flip and Hold calculations, a Zod schema for proposed assumptions, Base, Repairs +20%, and combined Downside scenarios, and shared strategy ranking rules. Keep formulas independent of React and TanStack. This block delivers the model and its tests for R3 and R5.
 

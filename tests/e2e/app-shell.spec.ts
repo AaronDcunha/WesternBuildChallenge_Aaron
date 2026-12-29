@@ -15,6 +15,7 @@ test('navigates, reloads a direct link, and returns through browser history', as
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Shortlist' })).toBeVisible();
+
   await page.goBack();
   await expect(
     page.getByRole('heading', { name: 'Browse properties' }),
@@ -33,6 +34,7 @@ test('handles production access to the development theme route', async ({
   await expect(
     page.getByRole('heading', { name: 'Page not found' }),
   ).toBeVisible();
+
   await page.getByRole('link', { name: 'Back to Browse' }).click();
   await expect(
     page.getByRole('heading', { name: 'Browse properties' }),

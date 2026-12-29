@@ -15,16 +15,19 @@ export interface Listing {
   readonly city: string | null;
   readonly state: string | null;
   readonly zip: string | null;
+
   readonly propertyType: string | null;
   readonly beds: number | null;
   readonly baths: number | null;
   readonly areaSqft: number | null;
   readonly yearBuilt: number | null;
   readonly lotAreaSqft: number | null;
+
   readonly askingPriceUsd: ListingAmount;
   readonly arvEstimateUsd: ListingAmount;
   readonly repairEstimateUsd: ListingAmount;
   readonly monthlyRentEstimateUsd: ListingAmount;
+
   readonly daysListed: number | null;
   readonly status: ListingStatus | null;
   readonly source: string | null;

@@ -8,8 +8,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-accent: var(--accent);
+
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+
   --radius-control: var(--radius);
   --font-sans: var(--font-family);
 }

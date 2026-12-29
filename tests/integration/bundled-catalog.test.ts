@@ -32,19 +32,23 @@ it('loads the 30 supplied listings and agrees with all 540 CSV values', () => {
     'status',
     'source',
   ];
+
   expect(csv).not.toContain('"');
   expect(header?.split(',')).toEqual(columns);
   expect(rows).toHaveLength(30);
 
   const expected = rows.map((row) => {
     const cells = row.split(',');
+
     expect(cells).toHaveLength(columns.length);
     expect(cells.every((cell) => cell.trim() !== '')).toBe(true);
+
     // The CSV provides an independent expected value, with ZIP and ID kept as text.
     return cells.map((cell, index) =>
       index >= 6 && index <= 15 ? Number(cell) : cell,
     );
   });
+
   const { listings, diagnostics } = loadBundledCatalog();
   const actual = listings.map((listing) => [
     listing.id,
@@ -70,6 +74,7 @@ it('loads the 30 supplied listings and agrees with all 540 CSV values', () => {
   expect(actual).toEqual(expected);
   expect(new Set(listings.map((listing) => listing.id)).size).toBe(30);
   expect(diagnostics).toEqual([]);
+
   expect(listings.every((listing) => listing.status?.kind === 'known')).toBe(
     true,
   );

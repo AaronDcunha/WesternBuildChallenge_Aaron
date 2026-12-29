@@ -92,6 +92,8 @@ After switching the field parsers to Zod, the focused Vitest run passed 65 cases
 
 The validator keeps an incomplete listing when it has a stable text ID and street address. It preserves zero repairs and zero days listed, fractional baths, and ZIP text including leading zeros. Zero rent is unavailable under the agreed model. A missing or invalid amount stays null with a reason. Unknown statuses remain visible as unknown. Equivalent rows share one ID, conflicts quarantine the ID, and probable address matches across IDs produce diagnostics. Address matching is advisory and uses normalized street, city, and state with unit text kept intact.
 
+The catalog validator reads the listing amount ceiling, bath count ceiling, and build-year range from [marketplace-config.ts](src/domain/marketplace-config.ts). The financial evaluator uses the same listing amount ceiling. The cross-layer integration test checks a price at that ceiling and rejects a price above it.
+
 To reproduce the B1 checks:
 
 ```sh
@@ -103,3 +105,27 @@ npm run build
 ```
 
 The focused run checks the validator’s input boundaries and the bundled adapter against both supplied files. The full Vitest run also checks the existing app shell. The production build includes type checking. [Validator tests](src/domain/properties/normalize-catalog.test.ts), [snapshot integration test](tests/integration/bundled-catalog.test.ts).
+
+## B2 financial engine verification
+
+The worked fixture uses a $100,000 asking price, $20,000 in repairs, $180,000 ARV, and $1,500/month rent. Percentages below are rounded for display. The engine retains the unrounded values.
+
+| Scenario | Flip project cost | Flip profit | Flip return | Hold initial investment | Annual NOI | Annual net yield |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | $127,500 | $41,700 | 32.71% | $123,000 | $10,800 | 8.78% |
+| Repairs +20% | $131,500 | $37,700 | 28.67% | $127,000 | $10,800 | 8.50% |
+| Combined Downside | $131,500 | $29,240 | 22.24% | $127,000 | $9,090 | 7.16% |
+
+On the supplied batch, the Base Flip leaders are P023, P021 and P004. The Base Hold leaders are P021, P004 and P024. Both strategies rank 25 listings and leave the five Pending listings unranked. P022 still has a computed Base Hold yield of 10.82%, ahead of third-ranked Active P024 at 10.36%. An integration test switches only P022’s status to Active and confirms it becomes third. P002’s Flip profit is $9,860 at Base, $3,260 under Repairs +20%, and −$8,584 under combined Downside.
+
+The finance and catalog-finance suite contains 66 cases, and the full Vitest run passed 140. Tests exercise the Zod assumption limits, break-even and loss cases, unavailable inputs, valid zero repairs, overflow, ranking ties, and scenario changes. They also run the real catalog through the evaluator and ranker. To reproduce:
+
+```sh
+npm test -- src/domain/finance tests/integration/catalog-finance.test.ts
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+[Worked example tests](src/domain/finance/evaluate-deal.test.ts), [ranking tests](src/domain/finance/rank-deals.test.ts), [catalog finance integration test](tests/integration/catalog-finance.test.ts).

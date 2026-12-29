@@ -55,6 +55,7 @@ describe('marketplace routing', () => {
       expect(
         screen.getByRole('heading', { name: 'Page not found', level: 1 }),
       ).toBeVisible();
+
       await user.click(screen.getByRole('link', { name: 'Back to Browse' }));
       expect(
         screen.getByRole('heading', { name: 'Browse properties', level: 1 }),

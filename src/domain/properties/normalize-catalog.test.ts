@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
+import { catalogConfig } from '../marketplace-config';
 import type { Listing } from './listing';
 import { normalizeCatalog } from './normalize-catalog';
 
@@ -54,6 +55,7 @@ describe('normalizeCatalog', () => {
     const rows: unknown[] = [null, [], 42, 'listing', new Date(0)];
     rows.length++;
     rows.push(record(), record({ id: 'test-2', address: '11 Oak St' }));
+
     const result = normalizeCatalog(rows);
 
     expect(result.listings.map((listing) => listing.id)).toEqual([
@@ -99,6 +101,7 @@ describe('normalizeCatalog', () => {
         extra_feed_field: 'ignored',
       }),
     );
+
     const expected: Listing = {
       id: 'Test-01',
       address: '10 Oak St',
@@ -154,24 +157,40 @@ describe('normalizeCatalog', () => {
   });
 
   // Inclusive year and numeric limits must accept the endpoint values.
-  it.each([1000, 9999])('accepts the four-digit year endpoint %s', (year) => {
-    const result = normalizeCatalog([
-      record({ year_built: year, list_price: Number.MAX_SAFE_INTEGER }),
-    ]);
+  it.each([catalogConfig.yearBuilt.min, catalogConfig.yearBuilt.max])(
+    'accepts the configured year endpoint %s',
+    (year) => {
+      const result = normalizeCatalog([
+        record({
+          year_built: year,
+          list_price: catalogConfig.maxListingAmountUsd,
+          baths: catalogConfig.maxBathCount,
+        }),
+      ]);
 
-    expect(result.diagnostics).toEqual([]);
-    expect(result.listings[0]).toMatchObject({
-      yearBuilt: year,
-      askingPriceUsd: { value: Number.MAX_SAFE_INTEGER, reason: null },
-    });
-  });
+      expect(result.diagnostics).toEqual([]);
+      expect(result.listings[0]).toMatchObject({
+        yearBuilt: year,
+        askingPriceUsd: {
+          value: catalogConfig.maxListingAmountUsd,
+          reason: null,
+        },
+        baths: catalogConfig.maxBathCount,
+      });
+    },
+  );
 
   // Missing or bad financial fields remain explicit nulls while the other strategy inputs survive.
   it.each([
     ['list_price', 'askingPriceUsd', undefined, 'missing'],
     ['list_price', 'askingPriceUsd', 0, 'invalid'],
     ['list_price', 'askingPriceUsd', -1, 'invalid'],
-    ['list_price', 'askingPriceUsd', Number.MAX_SAFE_INTEGER + 1, 'invalid'],
+    [
+      'list_price',
+      'askingPriceUsd',
+      catalogConfig.maxListingAmountUsd + 1,
+      'invalid',
+    ],
     ['list_price', 'askingPriceUsd', '150000', 'invalid'],
     ['list_price', 'askingPriceUsd', true, 'invalid'],
     ['list_price', 'askingPriceUsd', Number.NaN, 'invalid'],
@@ -192,12 +211,13 @@ describe('normalizeCatalog', () => {
     'reports %s → %s with input %j as %s',
     (key, field, value, reason) => {
       const result = normalizeCatalog([record({ [key]: value })]);
+      const independentField =
+        field === 'askingPriceUsd' ? 'arvEstimateUsd' : 'askingPriceUsd';
 
       expect(result.listings).toHaveLength(1);
       expect(result.listings[0]?.[field]).toEqual({ value: null, reason });
-      const independentField =
-        field === 'askingPriceUsd' ? 'arvEstimateUsd' : 'askingPriceUsd';
       expect(result.listings[0]?.[independentField].reason).toBeNull();
+
       expect(result.diagnostics).toEqual([
         {
           code: reason === 'missing' ? 'missing-field' : 'invalid-field',
@@ -219,9 +239,20 @@ describe('normalizeCatalog', () => {
     ['property_type', 'propertyType', null, 'missing-field'],
     ['beds', 'beds', 2.5, 'invalid-field'],
     ['baths', 'baths', -0.5, 'invalid-field'],
+    ['baths', 'baths', catalogConfig.maxBathCount + 1, 'invalid-field'],
     ['sqft', 'areaSqft', 0, 'invalid-field'],
-    ['year_built', 'yearBuilt', 999, 'invalid-field'],
-    ['year_built', 'yearBuilt', 10_000, 'invalid-field'],
+    [
+      'year_built',
+      'yearBuilt',
+      catalogConfig.yearBuilt.min - 1,
+      'invalid-field',
+    ],
+    [
+      'year_built',
+      'yearBuilt',
+      catalogConfig.yearBuilt.max + 1,
+      'invalid-field',
+    ],
     ['lot_sqft', 'lotAreaSqft', 12.5, 'invalid-field'],
     ['days_listed', 'daysListed', -1, 'invalid-field'],
     ['days_listed', 'daysListed', 0.5, 'invalid-field'],
@@ -232,6 +263,7 @@ describe('normalizeCatalog', () => {
     'diagnoses %s → %s with input %j as %s',
     (key, field, value, code) => {
       const result = normalizeCatalog([record({ [key]: value })]);
+
       expect(result.listings[0]?.[field]).toBeNull();
       expect(result.diagnostics).toEqual([
         { code, field, row: 1, listingId: 'test-1' },
@@ -242,6 +274,7 @@ describe('normalizeCatalog', () => {
   // A changed feed label must remain visible without becoming an eligible known status.
   it('preserves an unfamiliar status with a diagnostic', () => {
     const result = normalizeCatalog([record({ status: ' Coming Soon ' })]);
+
     expect(result.listings[0]?.status).toEqual({
       kind: 'unknown',
       label: 'Coming Soon',
@@ -295,6 +328,7 @@ describe('normalizeCatalog', () => {
       record({ id: 'other', address: '11 Oak St' }),
       record({ id: ' test-1 ', status: 'active', unused: 1 }),
     ]);
+
     expect(result.listings.map((listing) => listing.id)).toEqual([
       'test-1',
       'other',
@@ -318,6 +352,7 @@ describe('normalizeCatalog', () => {
         conflict,
         record(),
       ]);
+
       expect(result.listings.map((listing) => listing.id)).toEqual(['safe']);
       expect(
         result.diagnostics.filter((item) => item.code === 'conflicting-id'),
@@ -337,6 +372,7 @@ describe('normalizeCatalog', () => {
       record({ beds: null }),
       record({ beds: 1.5 }),
     ]);
+
     expect(result.listings).toEqual([]);
     expect(result.diagnostics.map((item) => item.code)).toEqual([
       'missing-field',
@@ -355,6 +391,7 @@ describe('normalizeCatalog', () => {
       record({ id: 'unit-two', address: '10 Oak St Unit 2' }),
       record({ id: 'missing-city', city: null }),
     ]);
+
     expect(result.listings).toHaveLength(5);
     expect(
       result.diagnostics.filter(

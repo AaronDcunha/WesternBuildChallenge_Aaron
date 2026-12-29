@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { catalogConfig } from '../marketplace-config';
 import type {
   CatalogDiagnostic,
   FieldIssue,
@@ -19,17 +20,30 @@ interface ParsedRow {
 }
 
 const nonemptyText = z.string().trim().min(1);
-const positiveNumber = z.number().positive().max(Number.MAX_SAFE_INTEGER);
-const nonnegativeNumber = z
+const stateCode = nonemptyText.regex(/^[a-z]{2}$/i).toUpperCase();
+const zipCode = nonemptyText.regex(/^\d{5}(?:-\d{4})?$/);
+
+const positiveAmountUsd = z
+  .number()
+  .positive()
+  .max(catalogConfig.maxListingAmountUsd);
+const repairAmountUsd = z
   .number()
   .nonnegative()
-  .max(Number.MAX_SAFE_INTEGER)
+  .max(catalogConfig.maxListingAmountUsd)
+  .transform(canonicalizeZero);
+
+const bathCount = z
+  .number()
+  .nonnegative()
+  .max(catalogConfig.maxBathCount)
   .transform(canonicalizeZero);
 const positiveInteger = z.int().positive();
 const nonnegativeInteger = z.int().nonnegative().transform(canonicalizeZero);
-const year = z.int().min(1000).max(9999);
-const stateCode = nonemptyText.regex(/^[a-z]{2}$/i).toUpperCase();
-const zipCode = nonemptyText.regex(/^\d{5}(?:-\d{4})?$/);
+const year = z
+  .int()
+  .min(catalogConfig.yearBuilt.min)
+  .max(catalogConfig.yearBuilt.max);
 
 /** Normalizes signed zero for amounts and counts before duplicate checks and display. */
 function canonicalizeZero(value: number): number {
@@ -91,6 +105,7 @@ function parseRow(input: unknown, row: number): ParsedRow {
   ): ParsedField<T> {
     const raw = fields[key];
     const result = schema.safeParse(raw);
+
     if (result.success) {
       return { value: result.data, reason: null };
     }
@@ -99,23 +114,27 @@ function parseRow(input: unknown, row: number): ParsedRow {
       raw === undefined ||
       raw === null ||
       (typeof raw === 'string' && raw.trim() === '');
+
     diagnostics.push({
       code: missing ? 'missing-field' : 'invalid-field',
       field,
       row,
       listingId: id,
     });
+
     return { value: null, reason: missing ? 'missing' : 'invalid' };
   }
 
   id = read('id', 'id', nonemptyText).value;
   const address = read('address', 'address', nonemptyText).value;
+
   if (id === null || address === null) {
     return { id, row, listing: null, diagnostics };
   }
 
   const statusLabel = read('status', 'status', nonemptyText).value;
   const status = statusLabel === null ? null : listingStatus(statusLabel);
+
   if (status?.kind === 'unknown') {
     diagnostics.push({
       code: 'unknown-status',
@@ -131,24 +150,27 @@ function parseRow(input: unknown, row: number): ParsedRow {
     city: read('city', 'city', nonemptyText).value,
     state: read('state', 'state', stateCode).value,
     zip: read('zip', 'zip', zipCode).value,
+
     propertyType: read('property_type', 'propertyType', nonemptyText).value,
     beds: read('beds', 'beds', nonnegativeInteger).value,
-    baths: read('baths', 'baths', nonnegativeNumber).value,
+    baths: read('baths', 'baths', bathCount).value,
     areaSqft: read('sqft', 'areaSqft', positiveInteger).value,
     yearBuilt: read('year_built', 'yearBuilt', year).value,
     lotAreaSqft: read('lot_sqft', 'lotAreaSqft', positiveInteger).value,
-    askingPriceUsd: read('list_price', 'askingPriceUsd', positiveNumber),
-    arvEstimateUsd: read('arv_estimate', 'arvEstimateUsd', positiveNumber),
+
+    askingPriceUsd: read('list_price', 'askingPriceUsd', positiveAmountUsd),
+    arvEstimateUsd: read('arv_estimate', 'arvEstimateUsd', positiveAmountUsd),
     repairEstimateUsd: read(
       'repair_estimate',
       'repairEstimateUsd',
-      nonnegativeNumber,
+      repairAmountUsd,
     ),
     monthlyRentEstimateUsd: read(
       'rent_estimate_monthly',
       'monthlyRentEstimateUsd',
-      positiveNumber,
+      positiveAmountUsd,
     ),
+
     daysListed: read('days_listed', 'daysListed', nonnegativeInteger).value,
     status,
     source: read('source', 'source', nonemptyText).value,
@@ -208,6 +230,7 @@ export function normalizeCatalog(input: unknown): ListingCatalog {
   for (const [index, item] of rows.entries()) {
     const parsed = parseRow(item, index + 1);
     diagnostics.push(...parsed.diagnostics);
+
     if (parsed.id === null) {
       continue;
     }
@@ -231,10 +254,12 @@ export function normalizeCatalog(input: unknown): ListingCatalog {
         other.listing === null ||
         rowSignature(other) !== signature,
     );
+
     if (hasConflict) {
       for (const { row } of [first, ...others]) {
         diagnostics.push({ code: 'conflicting-id', row, listingId: id });
       }
+
       continue;
     }
 
@@ -245,8 +270,10 @@ export function normalizeCatalog(input: unknown): ListingCatalog {
     }
 
     const key = addressKey(first.listing);
+
     if (key !== null) {
       const matchingListingId = idsByAddress.get(key);
+
       if (matchingListingId !== undefined) {
         diagnostics.push({
           code: 'possible-duplicate-address',
@@ -258,6 +285,7 @@ export function normalizeCatalog(input: unknown): ListingCatalog {
         idsByAddress.set(key, id);
       }
     }
+
     listings.push(first.listing);
   }
 
