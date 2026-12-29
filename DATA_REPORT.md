@@ -83,3 +83,23 @@ Decision: rank Active and New for the first screen so Maya’s top results are l
 ## Audit method
 
 Compared the CSV header to the JSON keys and reconciled rows by position and ID, retaining text identifiers and comparing numeric fields as numbers. Checked field presence and positive money inputs, normalized address keys for duplicate detection, and summarized by market, type, source, and availability. Derived figures and counts were calculated from the source snapshot using the proposed plan formulas, with full precision before display rounding. The source files were kept as supplied. [Financial formulas](PLAN.md#3-financial-model-and-ranking).
+
+## B1 validation report
+
+The bundled JSON adapter returned **30 listings, 30 unique IDs, and zero diagnostics**. The integration test compared all **540 values** against the corresponding CSV rows and confirmed the availability counts of 17 Active, 8 New, and 5 Pending. The CSV comparison is a test of the supplied snapshot. The application adapter reads JSON.
+
+After switching the field parsers to Zod, the focused Vitest run passed 65 cases (64 validator cases and one adapter integration case). The full run passed 73 cases. The tests also verify that a blank repair value and a boolean asking price stay unavailable.
+
+The validator keeps an incomplete listing when it has a stable text ID and street address. It preserves zero repairs and zero days listed, fractional baths, and ZIP text including leading zeros. Zero rent is unavailable under the agreed model. A missing or invalid amount stays null with a reason. Unknown statuses remain visible as unknown. Equivalent rows share one ID, conflicts quarantine the ID, and probable address matches across IDs produce diagnostics. Address matching is advisory and uses normalized street, city, and state with unit text kept intact.
+
+To reproduce the B1 checks:
+
+```sh
+npm test -- src/domain/properties/normalize-catalog.test.ts tests/integration/bundled-catalog.test.ts
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+The focused run checks the validator’s input boundaries and the bundled adapter against both supplied files. The full Vitest run also checks the existing app shell. The production build includes type checking. [Validator tests](src/domain/properties/normalize-catalog.test.ts), [snapshot integration test](tests/integration/bundled-catalog.test.ts).

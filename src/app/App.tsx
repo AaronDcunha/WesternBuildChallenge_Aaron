@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, Route, Routes } from 'react-router';
 import { PageIntro } from '@/components/ui/PageIntro';
 import { ThemePreviewPage } from '@/dev/ThemePreviewPage';
 
+/** Renders shared navigation and the active route, with a theme link in development builds. */
 function AppLayout() {
   return (
     <>
@@ -56,6 +57,7 @@ function NotFoundPage() {
   );
 }
 
+/** Defines the marketplace routes, including unknown-path recovery and the development-only preview. */
 export function App() {
   return (
     <Routes>

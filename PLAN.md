@@ -1,6 +1,6 @@
 # Investor Marketplace implementation plan
 
-Status: Phase 1 scaffold. The source snapshot is committed locally. The runnable app shell, neutral theme, and development checks are available. Data normalization and financial logic are next.
+Status: The app scaffold and catalog validation are ready for review. See the [delivery roadmap](ROADMAP.md) for block status, dependencies, and exit checks.
 
 ## 1. Requirements and success criteria
 
@@ -154,6 +154,8 @@ The data is sufficient for a static screening prototype. It has no verified rent
 
 ## 5. Technical architecture
 
+Use **Zod** at runtime input boundaries. In B1, parse raw listing fields independently and keep the domain’s missing/invalid reasons, partial-row behavior, and duplicate handling. Use the same schema approach for assumption inputs in B2, persisted state in B4, and admin API payloads in B6. Keep finance and ranking functions on validated domain values. Financial schemas use strict numbers, with explicit handling for blank form text before parsing.
+
 Use **React, Vite, strict TypeScript, Tailwind CSS, Vitest, React Testing Library, and a small Playwright smoke suite**. Adopt individual shadcn/ui components where their behavior saves work, such as a dialog or sheet. Use native form and table markup for the simpler controls. Use responsive layouts and readable number columns with tabular numerals. Aim for WCAG 2.2 AA. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 Use `src/styles/theme.css` as the sole source for shared semantic tokens, including surfaces, text, borders, type, spacing, radii, focus, financial states, and chart series. Expose those tokens to Tailwind utilities, shadcn primitives, and Recharts. Components choose semantic variants such as warning, selected, or downside. Page layouts own placement and responsive arrangement. Keep legitimate chart sizing and component-specific layout rules local. Add a development-only `/#/dev/theme` page to preview actual shared components and adjust token values with live previews. Let the page export the edited token block for `theme.css`, which remains the versioned source shared by every screen. Build the neutral baseline during scaffolding and use the page for visual refinement after the functional workflows pass.
@@ -233,25 +235,15 @@ Release gate: source audit and model examples reproduced, R1–R14 verified, no 
 
 ## 8. Implementation roadmap
 
-| Phase | Work and dependency | Exit check |
-| --- | --- | --- |
-| 0. Planning and baseline | Read brief, audit sources, research financial concepts, commit source snapshot and document scope. | Source files are tracked locally. Record the modeled-cost filter, assumptions, availability rules and required libraries before implementing the model. |
-| 1. Scaffold | Add React/Vite/TypeScript, Tailwind, scripts, lint/format, test runners, router, neutral theme tokens and a development component preview. | Clean checkout installs, starts and builds. Typecheck, lint and a smoke test run. Shared primitives read the central theme. |
-| 2. Data and financial core | Define and normalize the schema, implement assumptions and scenarios, calculate outputs and define ranking order. Depends on the agreed model. | Independent formula fixtures and edge-case tests pass. Sample batch results reconcile; diagnostics handle malformed rows. |
-| 3. Core screening UI | Build Browse with TanStack Table, the modeled-cost cap, mobile cards and table, and URL controls. Build details and explanations, shortlist actions and storage. Depends on domain contracts. | R1–R6 and the Base version of R10 pass through the normal entry points. Save, reload and removal work. |
-| 4. Finish the decision workflow | Add side-by-side comparison, assumption editing, the isolated Repairs +20% preset, combined Downside, and Recharts sensitivity and comparison visuals. Integrate results through the common finance evaluator. | R7–R11 verified. Maya can compare deals and isolate repair risk before visual refinement. |
-| 5. Shared catalog and administration | Seed the persistent catalog, add authenticated publication and the listing editor, then connect the existing screens to the shared catalog. | R13 verified. Admin changes are validated and survive reload, edit conflicts can be resolved, and published revisions reach existing listing links and shortlist entries. |
-| 6. Saved searches and alerts | Add saved-search management and matching against catalog revisions. Deliver persistent in-app alerts with read state. | R12 verified. Maya can save a search and receive one alert for a new match published while she is away. |
-| 7. Visual refinement and release | Refine the theme centrally and adjust screen composition after the workflows are functioning. Run cross-device, accessibility, performance, failure, and timed checks. Document actual decisions and setup. | R14 and the release gate pass on a production build. If deployed, verify auth, shared catalog changes, direct property links, and alert delivery on the chosen host. |
-
-Phases 1–3 deliver the original screening minimum. Phase 4 completes the comparison and sensitivity workflow, and phases 5–6 add the ongoing catalog and alert workflow. Visual refinement follows the functional work. The planned release includes all four requested features.
+The [delivery roadmap](ROADMAP.md) is the execution checklist. It maps dependencies and acceptance tests to each block and records completion evidence. Use this plan for the product requirements, calculations, and architecture.
 
 ## 9. Documentation and decisions to review
 
 | Document | Lifecycle |
 | --- | --- |
 | `README.md` | Start during scaffolding. Explain the product, local setup and scripts, features, input sourcing, formulas with one worked example, defaults and exclusions. Update in the same change as observable behavior or setup. |
-| `PLAN.md` | Keep requirements, acceptance checks, open questions and phase status. Annotate completed items with evidence. Update when scope or sequencing changes. |
+| `PLAN.md` | Keep product requirements, financial and architectural specifications, and open decisions. |
+| `ROADMAP.md` | Keep block dependencies, deliverables, test gates, active status, and completion evidence. |
 | `ARCHITECTURE.md` | Write alongside the first real vertical slice. Describe actual module boundaries, calculation and state flow, route ownership, persistence, convention examples and paths. Update when these change. |
 | `DECISIONS.md` | Record date, context, options, decision, tradeoffs, and when to revisit. Start with rank metrics, the rental repair and duplex assumptions, Pending behavior, static hosting, and dependency choices. Log dataset changes with rationale and field impact. |
 | `AGENTS.md` | Promote the agreed project conventions after review. Keep a short actionable set of rules for domain purity, feature imports, testing, documentation, and verification commands. Link to Architecture and Decisions for details. |
