@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0–B5 are complete. B6 Private Catalog and Listing Editing is ready for review. B7–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0–B6 are complete. B7 Saved Searches and Alerts is ready for review. B8–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -117,6 +117,10 @@ Run `npm test -- src/domain/properties/catalog-import.test.ts src/features/catal
 - Verify that selected files and listing edits stay off the network and that another browser profile starts with its own catalog.
 
 ## B7 · Saved searches and alerts
+
+**Verification.** All 233 Vitest tests and all 32 desktop and mobile Playwright tests passed. The browser workflow verifies that a listing crosses a saved cost limit under the saved scenario and assumptions, the alert appears in another tab, and its read marker survives reload. It also checks paused alerts, catalog replacement, and migration from B6 storage.
+
+Run `npm test -- src/domain/search/saved-search.test.ts` for matching and alert transitions, and `npm run test:e2e -- tests/e2e/saved-searches.spec.ts` for the local workflow in both viewports.
 
 **Deliver** named saved searches, rerun and edit actions, an alert toggle, and a browser-local inbox scoped to the workspace. Save strategy, scenario, filters, and assumptions with each search. Reuse Browse match rules and evaluate local listing changes. This block completes R12.
 

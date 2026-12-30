@@ -3,6 +3,7 @@ import { Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
 import type { Scenario, Strategy } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
+import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { listingLocation } from '@/lib/deal-display';
 import { useScreening } from '@/state/screening-context';
 
@@ -13,6 +14,7 @@ interface ListingSummaryProps {
   rank?: number | null;
   browseSearch?: string;
   catalogRevision?: number;
+  searchScreening?: ScreeningSettings;
 }
 
 /** Shares listing identity and availability across result rows and saved-property cards. */
@@ -23,6 +25,7 @@ export function ListingSummary({
   rank = null,
   browseSearch,
   catalogRevision,
+  searchScreening,
 }: ListingSummaryProps) {
   const assumptions = useScreening((state) => state.assumptions);
   const location = listingLocation(listing);
@@ -46,7 +49,10 @@ export function ListingSummary({
                 rank,
                 strategy,
                 scenario,
-                assumptionsKey: JSON.stringify(assumptions),
+                assumptionsKey: JSON.stringify(
+                  searchScreening?.assumptions ?? assumptions,
+                ),
+                searchScreening,
               }
         }
       >

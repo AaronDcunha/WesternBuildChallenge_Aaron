@@ -1,6 +1,6 @@
 # Investor Marketplace implementation plan
 
-Status: B0–B5 are complete. B6 private browser catalog and listing editing are ready for review. See the [delivery roadmap](ROADMAP.md) for dependencies and exit checks.
+Status: B0–B6 are complete. B7 saved searches and browser-local alerts are ready for review. See the [delivery roadmap](ROADMAP.md) for dependencies and exit checks.
 
 ## 1. Requirements and success criteria
 
@@ -39,7 +39,7 @@ At desktop width, use a semantic table with a linked address and city, status wh
 
 **Shortlist `/#/shortlist`.** Show the saved properties independent of browse filters, most recently saved first. Save and remove actions have visible feedback and announce changes to assistive technology. Choose any two or three saved rows to compare on this screen. On desktop, use a metric-by-property table. On phones, use metric sections that stack property values within each section, with consistent property order and names repeated where needed. Match all columns to the same strategy and assumptions and allow switching in place. If a selection falls below two, explain how to complete it. Keep a saved Pending or unavailable listing visible and label its status.
 
-**Saved searches and alerts.** Add “Save search” to Browse. In `/#/saved-searches`, Maya can name a search, rerun it, edit it, turn alerts on or off, and view its criteria, strategy, scenario, and applied assumptions. In `/#/alerts`, show unread and read alerts with the matched search, the listing, and what changed, such as “Modeled cost fell below $200,000.” Let Maya open the listing or rerun the search. The saved search uses its own settings so changes to Maya’s current Browse session leave alert criteria predictable.
+**Saved searches and alerts.** Use **Save search** in Browse to name the applied settings. In `/#/saved-searches`, Maya can view those settings, rerun a search, rename it, and pause or resume alerts. To edit criteria, rerun the search and choose **Save search changes** after editing. In `/#/alerts`, Maya can see why a listing matched, open the deal using the triggering settings, or rerun the saved search.
 
 **My Catalog `/#/catalog`.** Maya can review a local JSON or CSV import, download her working catalog, and search, add, or edit listings. She can replace the catalog and start a new shortlist, or add rows while keeping her shortlist. Additions can skip matching IDs or update their supplied, valid fields. Keep drafts through validation and same-catalog conflicts, and confirm the preview before committing an import.
 
@@ -174,7 +174,7 @@ Vite builds a static client. The host serves the app and a synthetic sample. Fil
 
 **Catalog updates.** Preview both import modes with the domain validators and check the previewed workspace revision inside the browser database transaction. Manually added listings receive generated IDs. Imported listings keep their file IDs, and updates retain those IDs so Detail and Shortlist resolve the current values. Add-on imports revise only new or changed listings, giving B7 a way to distinguish actual changes from repeated files.
 
-**Saved-search matching and alert delivery.** Persist searches and inbox items with the active browser workspace. Save normalized criteria and a snapshot of strategy, scenario, and assumptions. On a local catalog edit, compare the previous and new match state. For a new listing, the previous match state is false. A false-to-true transition creates an in-app alert for an enabled search. Baseline existing matches at setup or re-enable, deduplicate by search, listing, and revision, and persist the read state. B7 must make matching recoverable after an interrupted catalog edit or reload. A replacement import starts a separate workspace. Alert evaluation runs while the app is open or during recovery on its next visit.
+**Saved-search matching and alert delivery.** Persist searches and inbox items with the active browser workspace. Save normalized criteria and a snapshot of strategy, scenario, and assumptions. Catalog saves and add-on imports evaluate affected listings before and after the change. A new listing starts outside the match set. A transition into an enabled search creates one alert per search, listing ID, and revision. The catalog and alert changes commit in one IndexedDB transaction. Creating, editing, or resuming a search leaves existing matches silent. Read status persists and a replacement import starts a separate workspace.
 
 ```text
 data/                        Original JSON and CSV
@@ -189,8 +189,7 @@ src/
     property-detail/         Deal overview, breakdown, sensitivity chart and source information
     shortlist/               Save controls, shortlist, comparison table and chart
     assumptions/             Editor, validation feedback and scenario controls
-    saved-searches/           Save, rerun, edit and control saved searches
-    alerts/                   Inbox, unread indicators and listing links
+    saved-searches/           Save and edit searches and view the local inbox
     catalog/                  Private file import and listing editing
   data/                      Browser workspace and persistence
   state/                     Zustand store, persisted schema and storage adapter

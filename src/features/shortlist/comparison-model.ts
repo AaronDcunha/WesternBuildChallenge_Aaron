@@ -1,5 +1,6 @@
 import type { FinanceAssumptions } from '@/domain/finance/assumptions';
 import {
+  dealSummary,
   evaluateDeal,
   type Scenario,
   type Strategy,
@@ -7,7 +8,6 @@ import {
 import type { Listing } from '@/domain/properties/listing';
 import { scenarioLabels } from '@/features/assumptions/scenarios';
 import {
-  dealSummary,
   formatMetric,
   formatMetricChange,
   formatPercent,

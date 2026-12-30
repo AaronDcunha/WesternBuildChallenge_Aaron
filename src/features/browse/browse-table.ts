@@ -8,10 +8,11 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import type { FinanceAssumptions } from '@/domain/finance/assumptions';
-import type { Scenario } from '@/domain/finance/evaluate-deal';
+import { dealSummary, type Scenario } from '@/domain/finance/evaluate-deal';
 import { rankDeals } from '@/domain/finance/rank-deals';
 import type { Listing } from '@/domain/properties/listing';
-import { dealSummary, formatPercent, formatUsd } from '@/lib/deal-display';
+import { failedCriterion } from '@/domain/search/search-criteria';
+import { formatPercent, formatUsd } from '@/lib/deal-display';
 import type { BrowseColumn, BrowseQuery } from './browse-query';
 
 export type BrowseRow = ReturnType<typeof rankDeals>[number];
@@ -72,43 +73,6 @@ export function getBrowseFields(
   ];
 }
 
-/** Applies every selected filter. A ceiling includes an exact match and excludes unknown costs. */
-function matchesBrowse(row: BrowseRow, query: BrowseQuery) {
-  const { listing, evaluation } = row;
-  const status = listing.status?.label;
-
-  if (query.status === 'eligible' && status !== 'Active' && status !== 'New')
-    return false;
-  if (query.status === 'pending' && status !== 'Pending') return false;
-  if (query.cities.length && !query.cities.includes(listing.city ?? ''))
-    return false;
-  if (
-    query.propertyTypes.length &&
-    !query.propertyTypes.includes(listing.propertyType ?? '')
-  )
-    return false;
-
-  const search = [listing.address, listing.city, listing.state, listing.zip]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  const terms = query.search.trim().toLowerCase().split(/\s+/);
-
-  if (!terms.every((term) => search.includes(term))) return false;
-
-  const { cost, returnRate } = dealSummary(evaluation);
-  if (
-    query.maxModeledCost !== null &&
-    (cost.value === null || cost.value > query.maxModeledCost)
-  )
-    return false;
-
-  return (
-    query.minReturn === null ||
-    (returnRate.value !== null && returnRate.value >= query.minReturn)
-  );
-}
-
 /** Keeps null values last in both directions while letting the stable ID break ties. */
 function compareMetric(
   a: number | null,
@@ -159,7 +123,7 @@ export function useBrowseTable(
         id: 'listing',
         accessorFn: ({ listing }) => listing.address,
         filterFn: (row, _, filter: BrowseQuery) =>
-          matchesBrowse(row.original, filter),
+          failedCriterion(row.original, filter) === null,
       },
       {
         id: 'listingId',
@@ -206,7 +170,7 @@ export function useBrowseTable(
       ? 0
       : data.filter(
           (row) =>
-            matchesBrowse(row, withoutCap) &&
+            failedCriterion(row, withoutCap) === null &&
             dealSummary(row.evaluation).cost.value === null,
         ).length;
 

@@ -13,6 +13,7 @@ The app uses React, Vite, strict TypeScript, and hash routing. A static host ser
 | `src/features/property-detail/` and `src/features/deals/` | Detail breakdown, sensitivity, chart components, and listing summary.                     |
 | `src/features/shortlist/`                                 | Save/remove, saved properties, and comparison views.                                      |
 | `src/features/assumptions/` and `src/state/`              | Shared scenario controls, Zustand state, and versioned browser preferences.               |
+| `src/domain/search/` and `src/features/saved-searches/`   | Shared match rules, saved search snapshots, and the inbox.                                |
 | `src/components/` and `src/styles/`                       | Reusable UI, layout components, and theme tokens.                                         |
 | `src/dev/`, `tests/`, and `data/`                         | Theme preview, tests, and the original synthetic sources.                                 |
 
@@ -33,3 +34,9 @@ The public build blocks runtime connection requests and form submissions. Export
 The finance domain evaluates a normalized listing with validated assumptions and a scenario. It returns unrounded metrics and explicit reasons for unavailable figures. The ranker orders eligible listings by strategy return, profit or NOI, then stable ID. Browse feeds those results through TanStack’s filters and optional column sorting before rendering table and cards. A Browse rank on Deal Detail is tied to the catalog revision, scenario, strategy, and assumptions. The same evaluator feeds the exact numbers and lazy-loaded Recharts visuals.
 
 [marketplace-config.ts](src/domain/marketplace-config.ts) owns source bounds, finance defaults, ranges, and stress multipliers. Browser-local preferences and shortlist state use Zustand with versioned storage. The shortlist persists listing IDs per catalog, and applied assumptions persist per browser and site. Compare selections and the active scenario belong to the current session.
+
+## Saved searches and alerts
+
+Browse and alerts use the same pure match predicate. A saved search stores its complete Browse criteria, including sort for reruns, and its own strategy, scenario, and assumption snapshot. Browse reruns use the saved ID in the URL fragment. Unsaved revisions stay in that history entry. A separate search revision protects against concurrent edits.
+
+The browser checks affected listings before and after each successful local catalog change. A transition into an enabled match set adds one alert per search, listing ID, and listing revision. Alerts retain their triggering settings and read marker. The catalog write and alert append share one IndexedDB transaction, so a successful change survives reload with its alerts. A workspace version advances for search and alert writes, and the catalog revision advances for listing changes. Tabs use the workspace version to adopt updates in order. The database upgrade retains older catalog rows and shortlist keys.

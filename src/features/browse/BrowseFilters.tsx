@@ -13,6 +13,7 @@ import { StrategySelect } from '@/features/deals/StrategySelect';
 import type { FinanceAssumptions } from '@/domain/finance/assumptions';
 import type { Scenario } from '@/domain/finance/evaluate-deal';
 import { financeConfig } from '@/domain/marketplace-config';
+import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { ScreeningControls } from '@/features/assumptions/ScreeningControls';
 import { scenarioLabels } from '@/features/assumptions/scenarios';
 import { formatPercent, formatUsd } from '@/lib/deal-display';
@@ -31,6 +32,7 @@ interface BrowseFiltersProps {
   scenario: Scenario;
   onChange: (change: Partial<BrowseQuery>) => void;
   onReset: () => void;
+  onChangeSettings?: (settings: ScreeningSettings) => void;
 }
 
 /** Keeps invalid text visible while Browse continues using the previous valid value. */
@@ -139,6 +141,7 @@ export function BrowseFilters({
   scenario,
   onChange,
   onReset,
+  onChangeSettings,
 }: BrowseFiltersProps) {
   const closing = formatPercent(assumptions.buyerClosingRate * 100);
   const carrying = formatUsd(assumptions.monthlyCarryingCostUsd);
@@ -175,7 +178,17 @@ export function BrowseFilters({
           })
         }
       />
-      <ScreeningControls strategy={query.strategy} />
+      <ScreeningControls
+        strategy={query.strategy}
+        draft={
+          onChangeSettings
+            ? {
+                settings: { assumptions, scenario },
+                onChange: onChangeSettings,
+              }
+            : undefined
+        }
+      />
 
       <div className="browse-filter-grid">
         <FormField label="Search properties">

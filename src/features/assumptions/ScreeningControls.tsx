@@ -5,20 +5,32 @@ import { Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
 import type { Strategy } from '@/domain/finance/evaluate-deal';
 import { financeConfig } from '@/domain/marketplace-config';
+import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { formatPercent } from '@/lib/deal-display';
 import { useScreening } from '@/state/screening-context';
 import { AssumptionsForm } from './AssumptionsForm';
 import { scenarioLabels } from './scenarios';
 
 /** Provides the same active scenario and assumption editor on every screening screen. */
-export function ScreeningControls({ strategy }: { strategy: Strategy }) {
+export function ScreeningControls({
+  strategy,
+  draft,
+}: {
+  strategy: Strategy;
+  draft?: {
+    settings: ScreeningSettings;
+    onChange: (settings: ScreeningSettings) => void;
+  };
+}) {
   const descriptionId = useId();
-  const scenario = useScreening((state) => state.scenario);
+  const liveScenario = useScreening((state) => state.scenario);
   const setScenario = useScreening((state) => state.setScenario);
-  const assumptions = useScreening((state) => state.assumptions);
+  const liveAssumptions = useScreening((state) => state.assumptions);
   const applyAssumptions = useScreening((state) => state.applyAssumptions);
   const storage = useScreening((state) => state.storageStatus);
   const [editing, setEditing] = useState(false);
+  const scenario = draft?.settings.scenario ?? liveScenario;
+  const assumptions = draft?.settings.assumptions ?? liveAssumptions;
   const multipliers = financeConfig.scenarioMultipliers[scenario];
   const repairIncrease = formatPercent((multipliers.repairs - 1) * 100);
   const incomeEstimate = strategy === 'flip' ? 'resale price' : 'monthly rent';
@@ -39,8 +51,10 @@ export function ScreeningControls({ strategy }: { strategy: Strategy }) {
                 value === 'base' ||
                 value === 'repairs-plus-20' ||
                 value === 'downside'
-              )
-                setScenario(value);
+              ) {
+                if (draft) draft.onChange({ scenario: value, assumptions });
+                else setScenario(value);
+              }
             }}
           >
             <option value="base">{scenarioLabels.base}</option>
@@ -62,24 +76,31 @@ export function ScreeningControls({ strategy }: { strategy: Strategy }) {
         {scenario === 'downside' &&
           `Increases repairs by ${repairIncrease} and reduces ${incomeEstimate} by ${incomeDecrease}.`}
       </Text>
-      {storage === 'recovered' && (
+      {!draft && storage === 'recovered' && (
         <Text size="small" tone="muted">
           Some screening preferences could not be read. Defaults are used for
           unavailable settings.
         </Text>
       )}
-      {(storage === 'unavailable' || storage === 'unsupported-version') && (
-        <Text size="small" tone="muted">
-          Screening preference changes may only last in this tab.
-        </Text>
-      )}
+      {!draft &&
+        (storage === 'unavailable' || storage === 'unsupported-version') && (
+          <Text size="small" tone="muted">
+            Screening preference changes may only last in this tab.
+          </Text>
+        )}
       {editing && (
         <AssumptionsForm
           strategy={strategy}
           assumptions={assumptions}
+          description={
+            draft
+              ? 'These assumptions apply to this search draft. Save the search changes to use them for future alerts.'
+              : undefined
+          }
           onDismiss={() => setEditing(false)}
           onApply={(next) => {
-            applyAssumptions(next);
+            if (draft) draft.onChange({ scenario, assumptions: next });
+            else applyAssumptions(next);
             setEditing(false);
           }}
         />

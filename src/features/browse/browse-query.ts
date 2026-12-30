@@ -1,15 +1,17 @@
 import { z } from 'zod';
 import type { Strategy } from '@/domain/finance/evaluate-deal';
+import {
+  browseColumns,
+  statusModes,
+  type BrowseQuery,
+} from '@/domain/search/search-criteria';
 import { readStrategy } from '@/features/deals/strategy-query';
 
-const columns = z.enum([
-  'askingPrice',
-  'modeledCost',
-  'income',
-  'rent',
-  'return',
-]);
-const statusModes = z.enum(['eligible', 'all', 'pending']);
+export type {
+  BrowseColumn,
+  BrowseQuery,
+  BrowseSort,
+} from '@/domain/search/search-criteria';
 
 const numericText = z
   .string()
@@ -19,24 +21,6 @@ const numericText = z
   .pipe(z.number());
 
 export type NumericFilterKey = 'maxModeledCost' | 'minReturn';
-export type BrowseColumn = z.infer<typeof columns>;
-type StatusMode = z.infer<typeof statusModes>;
-
-export interface BrowseSort {
-  column: BrowseColumn;
-  direction: 'asc' | 'desc';
-}
-
-export interface BrowseQuery {
-  strategy: Strategy;
-  search: string;
-  cities: string[];
-  propertyTypes: string[];
-  status: StatusMode;
-  maxModeledCost: number | null;
-  minReturn: number | null;
-  sort: BrowseSort | null;
-}
 
 export interface BrowseFacets {
   cities: string[];
@@ -69,7 +53,7 @@ export function readBrowseQuery(
 ): BrowseQuery {
   const strategy = readStrategy(params, preferredStrategy);
   const status = statusModes.safeParse(params.get('status'));
-  const column = columns.safeParse(params.get('sort'));
+  const column = browseColumns.safeParse(params.get('sort'));
   const direction = params.get('direction');
   const canSort =
     column.success && (column.data !== 'rent' || strategy === 'hold');

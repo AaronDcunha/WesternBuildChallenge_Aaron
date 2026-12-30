@@ -3,7 +3,8 @@ import type { CatalogEntry, Workspace } from '@/domain/properties/catalog-contra
 import type { CatalogImportPlan } from '@/domain/properties/catalog-import';
 import type { ListingDraft } from '@/domain/properties/listing-fields';
 import { normalizeCatalog } from '@/domain/properties/normalize-catalog';
-import { browserWorkspace, sampleWorkspace } from './browser-workspace';
+import type { SavedSearch } from '@/domain/search/saved-search';
+import { browserWorkspace, sampleWorkspace, type SearchDetails } from './browser-workspace';
 
 /** Hydrates the browser workspace and shares committed changes among tabs on the same origin. */
 export function useBrowserWorkspace() {
@@ -20,7 +21,7 @@ export function useBrowserWorkspace() {
     function refresh() {
       void browserWorkspace.read().then((current) => {
         if (!active) return;
-        setSnapshot((previous) => previous && previous.revision >= current.revision ? previous : current);
+        setSnapshot((previous) => previous && previous.version >= current.version ? previous : current);
         setUnavailable(false);
       }, () => {
         if (active) setUnavailable(true);
@@ -46,7 +47,7 @@ export function useBrowserWorkspace() {
 
   /** Applies a completed IndexedDB transaction and broadcasts only a change notification. */
   function adopt(next: Workspace, notify: boolean) {
-    setSnapshot((previous) => previous && previous.revision > next.revision ? previous : next);
+    setSnapshot((previous) => previous && previous.version > next.version ? previous : next);
     setUnavailable(false);
     if (notify) channel.current?.postMessage('changed');
   }
@@ -66,5 +67,21 @@ export function useBrowserWorkspace() {
     return result;
   }
 
-  return { workspace, catalog, unavailable, importCatalog, save };
+  /** Persists search details in this catalog and exposes the committed revision to the editor. */
+  async function saveSearch(details: SearchDetails, previous?: SavedSearch) {
+    if (!workspace) throw new Error('The workspace has not loaded.');
+    const { workspace: next, result } = await browserWorkspace.saveSearch(workspace.id, details, previous);
+    adopt(next, result !== null);
+    return result;
+  }
+
+  /** Persists the read marker and refreshes the navigation count in other tabs. */
+  async function readAlert(alertId: string) {
+    if (!workspace) throw new Error('The workspace has not loaded.');
+    const { workspace: next, result } = await browserWorkspace.readAlert(workspace.id, alertId);
+    adopt(next, result && next.version !== workspace.version);
+    return result;
+  }
+
+  return { workspace, catalog, unavailable, importCatalog, save, saveSearch, readAlert };
 }

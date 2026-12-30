@@ -11,8 +11,9 @@ import { PageIntro } from '@/components/ui/PageIntro';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
-import { evaluateDeal } from '@/domain/finance/evaluate-deal';
+import { dealSummary, evaluateDeal } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
+import { screeningSettingsSchema } from '@/domain/search/search-criteria';
 import { StrategySelect } from '@/features/deals/StrategySelect';
 import { readStrategy } from '@/features/deals/strategy-query';
 import { ScreeningControls } from '@/features/assumptions/ScreeningControls';
@@ -22,7 +23,6 @@ import {
 } from '@/features/assumptions/scenarios';
 import { ShortlistAction } from '@/features/shortlist/ShortlistAction';
 import {
-  dealSummary,
   formatMetric,
   formatMetricChange,
   formatPercent,
@@ -42,6 +42,10 @@ const browseContext = z.object({
   scenario: z.enum(['base', 'repairs-plus-20', 'downside']),
   assumptionsKey: z.string(),
 });
+const searchContext = z.object({
+  searchScreening: screeningSettingsSchema,
+  fromAlerts: z.boolean().optional(),
+});
 
 /** Resolves direct links, evaluates the chosen strategy, and offers a return to Browse. */
 export function PropertyDetailPage({
@@ -56,15 +60,20 @@ export function PropertyDetailPage({
   const location = useLocation();
   const navigate = useNavigate();
   const context = browseContext.safeParse(location.state).data;
+  const saved = searchContext.safeParse(location.state).data;
   const preferredStrategy = useScreening((state) => state.preferredStrategy);
   const preferStrategy = useScreening((state) => state.preferStrategy);
-  const assumptions = useScreening((state) => state.assumptions);
-  const scenario = useScreening((state) => state.scenario);
+  const liveAssumptions = useScreening((state) => state.assumptions);
+  const liveScenario = useScreening((state) => state.scenario);
+  const assumptions = saved?.searchScreening.assumptions ?? liveAssumptions;
+  const scenario = saved?.searchScreening.scenario ?? liveScenario;
   const strategy = readStrategy(params, preferredStrategy);
   const listing = listings.find((item) => item.id === id);
 
   const backSearch = context?.browseSearch ?? `?strategy=${strategy}`;
-  const back = (
+  const back = saved?.fromAlerts ? (
+    <TextLink to="/alerts">Back to alerts</TextLink>
+  ) : (
     <TextLink
       to={{ pathname: '/', search: backSearch }}
       onClick={(event) => {
@@ -135,20 +144,29 @@ export function PropertyDetailPage({
       />
       <ShortlistAction id={listing.id} label={listing.address} />
 
-      <StrategySelect
-        strategy={strategy}
-        onChange={(next) => {
-          setParams(
-            { strategy: next },
-            {
-              replace: true,
-              state: location.state,
-            },
-          );
-          preferStrategy(next);
-        }}
-      />
-      <ScreeningControls strategy={strategy} />
+      {saved ? (
+        <Text>
+          Saved search settings · {strategy === 'flip' ? 'Flip' : 'Hold'} ·{' '}
+          {scenarioLabels[scenario]}
+        </Text>
+      ) : (
+        <>
+          <StrategySelect
+            strategy={strategy}
+            onChange={(next) => {
+              setParams(
+                { strategy: next },
+                {
+                  replace: true,
+                  state: location.state,
+                },
+              );
+              preferStrategy(next);
+            }}
+          />
+          <ScreeningControls strategy={strategy} />
+        </>
+      )}
 
       <Panel as="section" aria-labelledby="deal-summary">
         <SectionHeading id="deal-summary">

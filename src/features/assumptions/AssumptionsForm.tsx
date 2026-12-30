@@ -82,11 +82,13 @@ export function AssumptionsForm({
   strategy,
   onApply,
   onDismiss,
+  description = 'Changes apply to Browse, Deal Detail, and comparison together.',
 }: {
   assumptions: FinanceAssumptions;
   strategy: Strategy;
   onApply: (value: FinanceAssumptions) => void;
   onDismiss: () => void;
+  description?: string;
 }) {
   const id = useId();
   const [draft, setDraft] = useState(() => toDraft(assumptions));
@@ -133,7 +135,7 @@ export function AssumptionsForm({
       <form onSubmit={apply}>
         <Stack gap="roomy">
           <Text size="small" tone="muted">
-            Changes apply to Browse, Deal Detail, and comparison together.
+            {description}
           </Text>
 
           {ordered.map(({ key, label }) => (

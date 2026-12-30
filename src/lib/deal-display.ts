@@ -1,4 +1,3 @@
-import type { evaluateDeal } from '@/domain/finance/evaluate-deal';
 import type { Metric } from '@/domain/finance/metrics';
 import type { Listing } from '@/domain/properties/listing';
 
@@ -38,21 +37,6 @@ export function formatMetricChange(
 }
 export function listingLocation(listing: Listing) {
   return [listing.city, listing.state, listing.zip].filter(Boolean).join(' ');
-}
-
-/** Projects the shared browse and detail metrics from the selected strategy. */
-export function dealSummary(evaluation: ReturnType<typeof evaluateDeal>) {
-  return evaluation.strategy === 'flip'
-    ? {
-        cost: evaluation.projectCostUsd,
-        returnRate: evaluation.returnOnCostPct,
-        income: evaluation.profitUsd,
-      }
-    : {
-        cost: evaluation.initialInvestmentUsd,
-        returnRate: evaluation.annualNetYieldOnCostPct,
-        income: evaluation.annualNoiUsd,
-      };
 }
 
 const inputLabels = {

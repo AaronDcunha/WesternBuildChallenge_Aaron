@@ -10,4 +10,4 @@ Importing requires a review and confirmation. Replacing a catalog starts a new s
 
 ## B7 · Local saved searches and alerts
 
-Associate searches, alert preferences, and the in-app inbox with the active browser workspace. Evaluate local catalog changes and retain alert state across reloads. An imported replacement begins its own workspace. Alert checks run when the app is open or on the next visit. External notifications and monitoring while the app is closed are outside this release.
+Store saved filters and financial settings for each search in its browser workspace. Editing or re-enabling a search starts from the current catalog, and later catalog changes generate alerts only for newly matching listings. Save those alerts in the same IndexedDB transaction as the catalog change so the inbox needs no background service or catch-up worker. A replacement import starts a new search and alert workspace. Alert history and read status survive reload within the active workspace.

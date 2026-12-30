@@ -263,3 +263,18 @@ export function evaluateDeal(
     ? evaluateFlip(listing, assumptions, scenario, override)
     : evaluateHold(listing, assumptions, scenario, override);
 }
+
+/** Projects the financial metrics used for screening, comparison, and presentation. */
+export function dealSummary(evaluation: ReturnType<typeof evaluateDeal>) {
+  return evaluation.strategy === 'flip'
+    ? {
+        cost: evaluation.projectCostUsd,
+        returnRate: evaluation.returnOnCostPct,
+        income: evaluation.profitUsd,
+      }
+    : {
+        cost: evaluation.initialInvestmentUsd,
+        returnRate: evaluation.annualNetYieldOnCostPct,
+        income: evaluation.annualNoiUsd,
+      };
+}

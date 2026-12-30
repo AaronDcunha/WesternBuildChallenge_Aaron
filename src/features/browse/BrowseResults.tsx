@@ -3,6 +3,7 @@ import { FormField, FormSelect } from '@/components/ui/FormControl';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
+import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { ListingSummary } from '@/features/deals/ListingSummary';
 import { ShortlistAction } from '@/features/shortlist/ShortlistAction';
 import type { BrowseColumn, BrowseQuery, BrowseSort } from './browse-query';
@@ -14,13 +15,14 @@ interface BrowseResultsProps {
   query: BrowseQuery;
   browseSearch: string;
   catalogRevision?: number;
+  searchScreening?: ScreeningSettings;
   missingCostCount: number;
   onSort: (sort: BrowseSort | null) => void;
 }
 
 type ListingResultsProps = Pick<
   BrowseResultsProps,
-  'rows' | 'fields' | 'browseSearch' | 'catalogRevision'
+  'rows' | 'fields' | 'browseSearch' | 'catalogRevision' | 'searchScreening'
 >;
 
 function displayValue(
@@ -36,10 +38,12 @@ function BrowseListing({
   row,
   browseSearch,
   catalogRevision,
+  searchScreening,
 }: {
   row: BrowseRow;
   browseSearch: string;
   catalogRevision?: number;
+  searchScreening?: ScreeningSettings;
 }) {
   const { listing, evaluation, rank } = row;
 
@@ -52,6 +56,7 @@ function BrowseListing({
         rank={rank}
         browseSearch={browseSearch}
         catalogRevision={catalogRevision}
+        searchScreening={searchScreening}
       />
       <ShortlistAction id={listing.id} label={listing.address} />
     </Stack>
@@ -80,6 +85,7 @@ function DesktopResults({
   fields,
   browseSearch,
   catalogRevision,
+  searchScreening,
   sort,
   onSort,
 }: ListingResultsProps & {
@@ -121,6 +127,7 @@ function DesktopResults({
                   row={row}
                   browseSearch={browseSearch}
                   catalogRevision={catalogRevision}
+                  searchScreening={searchScreening}
                 />
               </th>
               {fields.map((field) => (
@@ -140,6 +147,7 @@ function MobileResults({
   fields,
   browseSearch,
   catalogRevision,
+  searchScreening,
 }: ListingResultsProps) {
   return (
     <ul aria-label="Matching properties" className="browse-cards">
@@ -149,6 +157,7 @@ function MobileResults({
             row={row}
             browseSearch={browseSearch}
             catalogRevision={catalogRevision}
+            searchScreening={searchScreening}
           />
           <dl className="browse-card-fields">
             {fields.map((field) => (
@@ -171,6 +180,7 @@ export function BrowseResults({
   query,
   browseSearch,
   catalogRevision,
+  searchScreening,
   missingCostCount,
   onSort,
 }: BrowseResultsProps) {
@@ -250,6 +260,7 @@ export function BrowseResults({
             fields={fields}
             browseSearch={browseSearch}
             catalogRevision={catalogRevision}
+            searchScreening={searchScreening}
             sort={query.sort}
             onSort={onSort}
           />
@@ -258,6 +269,7 @@ export function BrowseResults({
             fields={fields}
             browseSearch={browseSearch}
             catalogRevision={catalogRevision}
+            searchScreening={searchScreening}
           />
         </>
       )}

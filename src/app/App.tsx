@@ -11,6 +11,8 @@ import type { useBrowserWorkspace } from '@/data/use-browser-workspace';
 import type { ListingCatalog } from '@/domain/properties/listing';
 import { BrowsePage } from '@/features/browse/BrowsePage';
 import { CatalogPage } from '@/features/catalog/CatalogPage';
+import { AlertsPage } from '@/features/saved-searches/AlertsPage';
+import { SavedSearchesPage } from '@/features/saved-searches/SavedSearchesPage';
 import { PropertyDetailPage } from '@/features/property-detail/PropertyDetailPage';
 import { ShortlistFeedback } from '@/features/shortlist/ShortlistFeedback';
 import { ShortlistPage } from '@/features/shortlist/ShortlistPage';
@@ -31,7 +33,18 @@ function AppLayout({ local }: { local?: LocalCatalog }) {
   const navigation = [
     { label: 'Browse', to: '/', end: true },
     { label: 'Shortlist', to: '/shortlist', count: savedCount },
-    ...(local ? [{ label: 'My catalog', to: '/catalog' }] : []),
+    ...(local
+      ? [
+          { label: 'Saved searches', to: '/saved-searches' },
+          {
+            label: 'Alerts',
+            to: '/alerts',
+            count:
+              local.workspace?.alerts.filter(({ read }) => !read).length ?? 0,
+          },
+          { label: 'My catalog', to: '/catalog' },
+        ]
+      : []),
     ...(import.meta.env.DEV
       ? [{ label: 'Theme preview', to: '/dev/theme' }]
       : []),
@@ -94,8 +107,15 @@ export function App({
               index
               element={catalogRoute((ready) => (
                 <BrowsePage
+                  key={local?.workspace?.id}
                   catalog={ready}
                   catalogRevision={local?.workspace?.revision}
+                  savedSearches={local?.workspace?.searches}
+                  onSaveSearch={
+                    local?.workspace && !local.unavailable
+                      ? local.saveSearch
+                      : undefined
+                  }
                 />
               ))}
             />
@@ -117,6 +137,34 @@ export function App({
             {local && (
               <>
                 <Route path="catalog" element={<CatalogPage local={local} />} />
+                <Route
+                  path="saved-searches"
+                  element={catalogRoute(() => (
+                    <SavedSearchesPage
+                      key={local.workspace?.id}
+                      searches={local.workspace?.searches ?? []}
+                      onSave={
+                        local.workspace && !local.unavailable
+                          ? local.saveSearch
+                          : undefined
+                      }
+                    />
+                  ))}
+                />
+                <Route
+                  path="alerts"
+                  element={catalogRoute(() => (
+                    <AlertsPage
+                      key={local.workspace?.id}
+                      alerts={local.workspace?.alerts ?? []}
+                      onRead={
+                        local.workspace && !local.unavailable
+                          ? local.readAlert
+                          : undefined
+                      }
+                    />
+                  ))}
+                />
                 <Route
                   path="admin/listings"
                   element={<Navigate to="/catalog" replace />}

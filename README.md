@@ -70,6 +70,14 @@ Use **Save to shortlist** on Browse or Deal Detail. The shortlist persists for i
 
 Select two or three saved properties to compare costs, returns, and risk flags. Comparison charts show Flip profit in dollars or Hold net yield in percent. Deal Detail lets you vary repairs and either resale price or monthly rent, with an exact values table next to the chart.
 
+## Saved searches and alerts
+
+1. Set your filters, strategy, scenario, and assumptions in **Browse**, then choose **Save search**. Give it a name and leave **Alert when a listing newly matches** checked if you want alerts.
+2. In **Saved searches**, choose **Run search** to use the saved settings. You can adjust the filters, sort, scenario, or assumptions and choose **Save search changes**. These edits leave your regular Browse settings intact. Use **Edit details** to rename a search or pause and resume alerts.
+3. Open **Alerts** to see why a listing newly matched, open its deal using the settings that generated the alert, or mark the alert as read.
+
+Alerts appear when an added or edited listing moves into the match set of an enabled search. Existing matches produce no alerts when you save, edit, or resume a search. Saved searches, alerts, and read state stay in IndexedDB for this browser workspace. Adding to the catalog keeps them. Replacing the catalog starts a fresh workspace. The in-app inbox evaluates changes you make in the app and is available after reload. Catalog JSON downloads contain listings and IDs.
+
 ## Screening assumptions
 
 Use **Edit assumptions** on Browse, Deal Detail, or an active comparison. Defaults are 3% buyer closing costs, 6% seller transaction costs, $750 in monthly flip carrying costs for six months, 5% rental vacancy, and operating expenses at 35% of base scheduled rent. Apply saves the profile and the strategy preference to this browser. Refreshing starts the scenario at Base and clears compare selections.
