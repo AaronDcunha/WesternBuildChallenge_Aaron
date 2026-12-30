@@ -1,0 +1,77 @@
+@layer components {
+  .browse-filter-grid {
+    display: grid;
+    align-items: start;
+    gap: var(--space-regular);
+    @apply lg:grid-cols-3;
+  }
+
+  .browse-facet {
+    @apply rounded-control border border-border;
+    padding: var(--space-compact);
+  }
+
+  .browse-facet > summary {
+    cursor: pointer;
+  }
+
+  .browse-facet-options {
+    display: grid;
+    gap: var(--space-tight);
+    margin-block-start: var(--space-compact);
+  }
+
+  .browse-results-toolbar {
+    @apply flex flex-wrap items-center justify-between;
+    gap: var(--space-regular);
+  }
+
+  .browse-table-frame {
+    @apply hidden overflow-x-auto md:block;
+  }
+
+  .browse-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .browse-table thead {
+    @apply bg-card;
+  }
+
+  .browse-table tbody tr {
+    @apply border-t border-border;
+  }
+
+  .browse-table th,
+  .browse-table td {
+    padding: var(--space-compact);
+  }
+
+  .browse-table .ui-text-button {
+    text-align: start;
+  }
+
+  .browse-table tbody th {
+    font-weight: normal;
+  }
+
+  .browse-table td,
+  .browse-card-fields dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .browse-cards {
+    @apply grid md:hidden;
+    gap: var(--space-compact);
+  }
+
+  .browse-card-fields {
+    @apply grid text-sm;
+    gap: var(--space-tight);
+  }
+
+  .browse-card-fields > div {
+    @apply flex justify-between;
+    gap: var(--space-compact);
+  }
+}

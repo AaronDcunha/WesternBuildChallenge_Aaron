@@ -12,4 +12,17 @@
 
   --radius: 0.375rem;
   --font-family: system-ui, sans-serif;
+
+  --space-tight: 0.25rem;
+  --space-compact: 0.5rem;
+  --space-regular: 0.75rem;
+  --space-roomy: 1rem;
+  --space-page: 1.25rem;
+  --space-section: 1.5rem;
+  --space-shell: 2rem;
+
+  --page-content-width: 72rem;
+  --page-gutter: var(--space-roomy);
+  --header-padding: var(--space-roomy);
+  --page-padding: var(--space-shell);
 }

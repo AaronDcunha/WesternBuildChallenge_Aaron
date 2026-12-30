@@ -36,7 +36,7 @@ describe('marketplace routing', () => {
     expect(
       screen.getByRole('heading', { name: 'Shortlist', level: 1 }),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Shortlist' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Shortlist (0)' })).toHaveAttribute(
       'aria-current',
       'page',
     );

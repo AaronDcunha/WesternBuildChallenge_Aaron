@@ -1,0 +1,15 @@
+@layer components {
+  .deal-breakdown {
+    @apply rounded-control border border-border bg-card;
+  }
+
+  .deal-breakdown-line {
+    @apply flex justify-between border-b border-border last:border-b-0;
+    gap: var(--space-regular);
+    padding: var(--space-compact) var(--space-regular);
+  }
+
+  .deal-breakdown-line dd {
+    @apply text-right tabular-nums;
+  }
+}

@@ -1,0 +1,11 @@
+@layer components {
+  .strategy-select {
+    @apply flex flex-wrap;
+    gap: var(--space-regular);
+  }
+
+  .strategy-select legend {
+    @apply font-medium;
+    margin-block-end: var(--space-compact);
+  }
+}

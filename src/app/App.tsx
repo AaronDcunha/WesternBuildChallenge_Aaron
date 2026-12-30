@@ -1,94 +1,83 @@
-import { Link, NavLink, Outlet, Route, Routes } from 'react-router';
+import { Outlet, Route, Routes } from 'react-router';
+import { AppShell } from '@/components/layout/AppShell';
+import { Stack } from '@/components/layout/Stack';
 import { PageIntro } from '@/components/ui/PageIntro';
+import { TextLink } from '@/components/ui/TextLink';
+import { loadBundledCatalog } from '@/data/bundled-catalog';
 import { ThemePreviewPage } from '@/dev/ThemePreviewPage';
+import type { ListingCatalog } from '@/domain/properties/listing';
+import { BrowsePage } from '@/features/browse/BrowsePage';
+import { PropertyDetailPage } from '@/features/property-detail/PropertyDetailPage';
+import { ShortlistFeedback } from '@/features/shortlist/ShortlistFeedback';
+import { ShortlistPage } from '@/features/shortlist/ShortlistPage';
+import { ShortlistProvider } from '@/state/ShortlistProvider';
+import { useShortlist } from '@/state/shortlist-context';
+import { useRouteScroll } from './use-route-scroll';
+
+const bundledCatalog = loadBundledCatalog();
 
 /** Renders shared navigation and the active route, with a theme link in development builds. */
 function AppLayout() {
+  useRouteScroll();
+  const savedCount = useShortlist((state) => state.savedIds.length);
+
+  const navigation = [
+    { label: 'Browse', to: '/', end: true },
+    { label: 'Shortlist', to: '/shortlist', count: savedCount },
+    ...(import.meta.env.DEV
+      ? [{ label: 'Theme preview', to: '/dev/theme' }]
+      : []),
+  ];
+
   return (
-    <>
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <Link to="/" className="text-lg font-semibold">
-            Investor Marketplace
-          </Link>
-
-          <nav aria-label="Primary" className="flex flex-wrap gap-2">
-            <NavLink
-              to="/"
-              end
-              className="rounded-control px-3 py-2 aria-[current=page]:bg-accent"
-            >
-              Browse
-            </NavLink>
-            <NavLink
-              to="/shortlist"
-              className="rounded-control px-3 py-2 aria-[current=page]:bg-accent"
-            >
-              Shortlist
-            </NavLink>
-            {import.meta.env.DEV && (
-              <NavLink
-                to="/dev/theme"
-                className="rounded-control px-3 py-2 aria-[current=page]:bg-accent"
-              >
-                Theme preview
-              </NavLink>
-            )}
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8">
+    <AppShell title="Investor Marketplace" navigation={navigation}>
+      <Stack gap="compact">
+        <ShortlistFeedback />
         <Outlet />
-      </main>
-    </>
+      </Stack>
+    </AppShell>
   );
 }
 
 function NotFoundPage() {
   return (
-    <>
+    <Stack gap="roomy">
       <PageIntro
         title="Page not found"
         description="This address does not match a marketplace page."
       />
 
-      <Link className="mt-4 inline-block underline" to="/">
-        Back to Browse
-      </Link>
-    </>
+      <TextLink to="/">Back to Browse</TextLink>
+    </Stack>
   );
 }
 
 /** Defines the marketplace routes, including unknown-path recovery and the development-only preview. */
-export function App() {
+export function App({
+  catalog = bundledCatalog,
+}: {
+  catalog?: ListingCatalog;
+}) {
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route
-          index
-          element={
-            <PageIntro
-              title="Browse properties"
-              description="Listing screening is coming in the next project phases."
-            />
-          }
-        />
-        <Route
-          path="shortlist"
-          element={
-            <PageIntro
-              title="Shortlist"
-              description="Saved properties and comparison will appear here."
-            />
-          }
-        />
+    <ShortlistProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<BrowsePage catalog={catalog} />} />
+          <Route
+            path="properties/:id"
+            element={<PropertyDetailPage listings={catalog.listings} />}
+          />
+          <Route
+            path="shortlist"
+            element={<ShortlistPage listings={catalog.listings} />}
+          />
 
-        {import.meta.env.DEV && (
-          <Route path="dev/theme" element={<ThemePreviewPage />} />
-        )}
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+          {import.meta.env.DEV && (
+            <Route path="dev/theme" element={<ThemePreviewPage />} />
+          )}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </ShortlistProvider>
   );
 }

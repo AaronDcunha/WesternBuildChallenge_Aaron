@@ -5,9 +5,11 @@ interface PageIntroProps {
 
 export function PageIntro({ title, description }: PageIntroProps) {
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="text-muted-foreground">{description}</p>
-    </div>
+    <Stack gap="compact">
+      <h1 className="ui-page-heading">{title}</h1>
+      <Text tone="muted">{description}</Text>
+    </Stack>
   );
 }
+import { Stack } from '@/components/layout/Stack';
+import { Text } from './Text';

@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0 and B1 are complete. The B2 financial engine and its exit checks are ready for review. B3–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0–B3 are complete. B4 Persistent Shortlist is ready for review. B5–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -65,7 +65,9 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 
 ## B3 · Browse and deal detail
 
-**Deliver** the TanStack Browse row model, search, URL filters and sorting, Flip/Hold selection, Maximum Modeled Cost for the Base scenario, desktop table and mobile cards, and detail with cost and return breakdowns. Keep the UI neutral. This block supplies the screening functionality for R1–R3, R6 and the base case of R10.
+**Verification.** The full Vitest run passed 160 cases, including 20 new B3 cases. All eight Playwright cases passed, including filtering, the Hold breakdown, return navigation, and scroll restoration on desktop and mobile. P024 shows a Base Hold investment of $109,850 and a net yield of 10.36%. Run `npm test -- src/features/browse/browse-query.test.ts tests/integration/browse-flow.test.tsx` for the focused suite and `npm run test:e2e` for the browser suite. Save actions and comparison remain in B4 and B5.
+
+**Deliver** the TanStack Browse row model, search, URL filters and sorting, Flip/Hold selection, Max estimated cost for the Base scenario, desktop table and mobile cards, and detail with cost and return breakdowns. Keep the UI neutral. This block supplies the screening functionality for R1–R3, R6 and the base case of R10.
 
 **Exit checks**
 
@@ -74,6 +76,8 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 - A browser smoke test exercises Browse → filter → open → Back at both viewport sizes. The timed R1 and R2 checks run at final release.
 
 ## B4 · Persistent shortlist
+
+**Verification.** All 181 Vitest cases passed, including 21 new storage and shortlist cases. All 12 desktop/mobile Playwright cases passed. They verify adding three properties, keeping them through strategy and filter changes, reloading and removing a property, and reopening Chromium with the same test profile. Run `npm test -- src/state/shortlist-store.test.ts tests/integration/shortlist-flow.test.tsx` for the focused suite and `npm run test:e2e` for browser coverage.
 
 **Deliver** save and remove from Browse and Detail, a shortlist route, versioned browser persistence validated with Zod, and reconciliation of saved IDs against the catalog. This block completes R4 and makes B5 possible.
 

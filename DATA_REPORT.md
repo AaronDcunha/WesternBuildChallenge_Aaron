@@ -57,7 +57,7 @@ The inputs can support cost, profit, return on cost, break-even resale, gross re
 
 Counts apply to the same 25 Active or New listings with an inclusive ceiling. For example, P021 passes a $200,000 asking-price filter at $189,000. Its base Flip cost is $226,170 and its base Hold investment is $221,670, so it exceeds $200,000 on either modeled basis.
 
-Decision: use one optional **Maximum Modeled Cost** and leave the amount unset until Maya enters a ceiling. Show the active strategy, scenario, included costs, assumptions, and resulting count. Keep both asking price and modeled cost visible when evaluating a deal. Actual buyer closing costs vary by transaction. [Budget specification](PLAN.md#maximum-modeled-cost), [CFPB closing cost overview](https://www.consumerfinance.gov/owning-a-home/prepare/determine-your-down-payment/).
+Decision: use one optional **Max estimated cost** and leave the amount unset until Maya enters a ceiling. Show the active strategy, scenario, included costs, assumptions, and resulting count. Keep both asking price and modeled cost visible when evaluating a deal. Actual buyer closing costs vary by transaction. [Budget specification](PLAN.md#max-estimated-cost), [CFPB closing cost overview](https://www.consumerfinance.gov/owning-a-home/prepare/determine-your-down-payment/).
 
 ## Decision 3 · Cost defaults and availability
 

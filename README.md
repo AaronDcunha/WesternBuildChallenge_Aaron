@@ -34,6 +34,10 @@ Use `npm run test:watch` for focused work and `npm run format` to format project
 
 ## Project status
 
-The scaffold includes Browse and Shortlist routes, unknown-route recovery, shared theme tokens, and test tooling. The bundled catalog adapter validates all 30 source listings. The financial engine calculates Flip and Hold metrics and ranks deals under Base, Repairs +20%, and combined Downside. Browse and Shortlist still show the scaffold. See the [delivery roadmap](ROADMAP.md) for dependencies and test gates, and the [implementation plan](PLAN.md) for formulas, assumptions, limitations, and release scope.
+Browse and Deal Detail use all 30 listings in the bundled synthetic catalog. Switch between Flip and Hold, search by location or address, filter by Max estimated cost or minimum return, and open a result to see its Base financial breakdown. The URL holds the applied Browse controls, so you can reopen a filtered view or use Back after checking a listing.
+
+Use **Save to shortlist** on Browse or Deal Detail. The Shortlist shows the most recently saved property first and the navigation displays the saved count. The shortlist persists in the same browser profile and site origin. Pending properties stay saved and missing properties remain removable. If storage is unavailable, a notice explains that recent changes may be limited to the current tab.
+
+See the [delivery roadmap](ROADMAP.md) for dependencies and test gates, and the [implementation plan](PLAN.md) for formulas, assumptions, limitations, and release scope.
 
 The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries.

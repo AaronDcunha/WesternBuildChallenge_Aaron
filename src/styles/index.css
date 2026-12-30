@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import './theme.css';
+@import './components.css';
+@import '../features/browse/browse.css';
+@import '../features/deals/strategy-select.css';
+@import '../features/property-detail/property-detail.css';
 
 @theme inline {
   --color-background: var(--background);

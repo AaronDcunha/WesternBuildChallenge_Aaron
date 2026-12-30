@@ -18,5 +18,19 @@ export default defineConfig(
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
   },
+  {
+    files: ['src/app/App.tsx', 'src/**/*Page.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXAttribute[name.name="className"], JSXAttribute[name.name="style"]',
+          message:
+            'Compose a shared or feature component in route pages and set its layout through named props.',
+        },
+      ],
+    },
+  },
   prettier,
 );

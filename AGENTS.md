@@ -2,6 +2,7 @@
 
 - Follow the active block and exit checks in [ROADMAP.md](ROADMAP.md). Keep financial calculations, validation, search matching, and ranking independent of React and test them through their public entry points.
 - Keep route components focused on layout and feature composition. Organize product behavior under its feature, share genuine UI primitives in `src/components/ui`, and use semantic values from `src/styles/theme.css` for cross-screen styling.
+- Compose pages from the shared shell, layout, and UI components. Choose named props for spacing, density, or emphasis. Keep styling in that component's stylesheet or in the feature component's stylesheet when the layout is specific to that feature. ESLint checks `App.tsx` and `*Page.tsx` for direct styling props. Document any necessary local exception.
 - Use strict TypeScript. Validate external input as `unknown`, handle unavailable fields explicitly, and name numeric inputs with their units. Use sibling-relative imports and `@/` for cross-directory imports within `src`.
 - Use Zod schemas at runtime input boundaries. Preserve the distinction between missing and invalid values. Handle blank and null inputs explicitly before parsing financial values, and keep domain rules such as duplicate resolution in the domain layer.
 - Use PascalCase for React component files and kebab-case for non-component modules. Co-locate Vitest tests as `*.test.ts` or `*.test.tsx` and place Playwright workflows in `tests/e2e`.
