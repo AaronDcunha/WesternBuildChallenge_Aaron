@@ -7,7 +7,8 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { defaultFinanceAssumptions } from '@/domain/finance/assumptions';
+import type { FinanceAssumptions } from '@/domain/finance/assumptions';
+import type { Scenario } from '@/domain/finance/evaluate-deal';
 import { rankDeals } from '@/domain/finance/rank-deals';
 import type { Listing } from '@/domain/properties/listing';
 import { dealSummary, formatPercent, formatUsd } from '@/lib/deal-display';
@@ -124,12 +125,12 @@ function compareMetric(
 export function useBrowseTable(
   listings: readonly Listing[],
   query: BrowseQuery,
+  assumptions: FinanceAssumptions,
+  scenario: Scenario,
 ) {
   const data = useMemo(
-    () => [
-      ...rankDeals(listings, query.strategy, defaultFinanceAssumptions, 'base'),
-    ],
-    [listings, query.strategy],
+    () => [...rankDeals(listings, query.strategy, assumptions, scenario)],
+    [listings, query.strategy, assumptions, scenario],
   );
   const fields = useMemo(
     () => getBrowseFields(query.strategy),

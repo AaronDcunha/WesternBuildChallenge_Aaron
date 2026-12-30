@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0–B3 are complete. B4 Persistent Shortlist is ready for review. B5–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0–B4 are complete. B5 Comparison and Sensitivity is ready for review. B6–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -88,6 +88,10 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 - Keep the saved-ID reconciliation checks when B6 connects the shared catalog.
 
 ## B5 · Comparison and sensitivity
+
+**Verification.** All 197 Vitest cases and all 16 desktop/mobile Playwright cases passed. The comparison workflow checked three saved deals and verified that listing P023’s Flip profit drops from $82,120 to $78,920 when repairs rise 20%. The same exact figures appear in the sensitivity table. The assumptions workflow checked invalid input, keyboard dismissal and focus, a change to which properties meet the cost cap, and persistence after refresh. The timed decision walkthrough remains a release check.
+
+Run `npm test -- src/domain/finance/sensitivity.test.ts src/features/shortlist/comparison-model.test.ts src/state/screening-store.test.ts tests/integration/comparison-flow.test.tsx` for the focused B5 tests or `npm run test:e2e -- tests/e2e/comparison.spec.ts` for the two B5 browser workflows in both viewports.
 
 **Deliver** comparison for two or three saved properties, the editable assumptions form, Repairs +20% and combined Downside in the interface, and Recharts detail sensitivity and comparison visuals with exact numeric equivalents. This block delivers the decision workflow for R7–R11.
 

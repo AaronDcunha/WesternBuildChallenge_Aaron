@@ -3,7 +3,9 @@
 @import './components.css';
 @import '../features/browse/browse.css';
 @import '../features/deals/strategy-select.css';
+@import '../features/deals/finance-charts.css';
 @import '../features/property-detail/property-detail.css';
+@import '../features/shortlist/shortlist.css';
 
 @theme inline {
   --color-background: var(--background);

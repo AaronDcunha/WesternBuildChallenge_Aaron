@@ -10,7 +10,11 @@ import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
 import { StrategySelect } from '@/features/deals/StrategySelect';
-import { defaultFinanceAssumptions } from '@/domain/finance/assumptions';
+import type { FinanceAssumptions } from '@/domain/finance/assumptions';
+import type { Scenario } from '@/domain/finance/evaluate-deal';
+import { financeConfig } from '@/domain/marketplace-config';
+import { ScreeningControls } from '@/features/assumptions/ScreeningControls';
+import { scenarioLabels } from '@/features/assumptions/scenarios';
 import { formatPercent, formatUsd } from '@/lib/deal-display';
 import {
   parseNumericFilter,
@@ -23,6 +27,8 @@ interface BrowseFiltersProps {
   query: BrowseQuery;
   facets: BrowseFacets;
   pendingCount: number;
+  assumptions: FinanceAssumptions;
+  scenario: Scenario;
   onChange: (change: Partial<BrowseQuery>) => void;
   onReset: () => void;
 }
@@ -129,15 +135,20 @@ export function BrowseFilters({
   query,
   facets,
   pendingCount,
+  assumptions,
+  scenario,
   onChange,
   onReset,
 }: BrowseFiltersProps) {
-  const closing = formatPercent(
-    defaultFinanceAssumptions.buyerClosingRate * 100,
-  );
-  const carrying = formatUsd(defaultFinanceAssumptions.monthlyCarryingCostUsd);
-  const months = defaultFinanceAssumptions.flipDurationMonths;
-  const costHint = `Asking price + ${closing} buyer closing costs + listing repairs${query.strategy === 'flip' ? ` + ${carrying}/month for ${months} months` : ''}. Base scenario.`;
+  const closing = formatPercent(assumptions.buyerClosingRate * 100);
+  const carrying = formatUsd(assumptions.monthlyCarryingCostUsd);
+  const months = assumptions.flipDurationMonths;
+  const repairMultiplier = financeConfig.scenarioMultipliers[scenario].repairs;
+  const repairs =
+    repairMultiplier === 1
+      ? 'listing repairs'
+      : `listing repairs × ${repairMultiplier}`;
+  const costHint = `Asking price + ${closing} buyer closing costs + ${repairs}${query.strategy === 'flip' ? ` + ${carrying}/month for ${months} months` : ''}. ${scenarioLabels[scenario]} scenario.`;
   const applied = [
     query.search.trim() && `Search: ${query.search.trim()}`,
     query.cities.length > 0 && `Cities: ${query.cities.join(', ')}`,
@@ -164,6 +175,7 @@ export function BrowseFilters({
           })
         }
       />
+      <ScreeningControls strategy={query.strategy} />
 
       <div className="browse-filter-grid">
         <FormField label="Search properties">

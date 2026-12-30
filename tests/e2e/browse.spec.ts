@@ -34,7 +34,11 @@ test('filters Browse, opens a Hold deal, and restores the applied controls', asy
   await expect(
     page.getByRole('heading', { name: '7250 Hickory Ct' }),
   ).toBeVisible();
-  await expect(page.getByText('10.36%', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Base estimate' })
+      .getByText('10.36%', { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('link', { name: 'Back to Browse' }).click();
 

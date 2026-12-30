@@ -1,13 +1,15 @@
 import { Stack } from '@/components/layout/Stack';
 import { Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
-import type { Strategy } from '@/domain/finance/evaluate-deal';
+import type { Scenario, Strategy } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
 import { listingLocation } from '@/lib/deal-display';
+import { useScreening } from '@/state/screening-context';
 
 interface ListingSummaryProps {
   listing: Listing;
   strategy?: Strategy;
+  scenario?: Scenario;
   rank?: number | null;
   browseSearch?: string;
 }
@@ -16,9 +18,11 @@ interface ListingSummaryProps {
 export function ListingSummary({
   listing,
   strategy = 'flip',
+  scenario = 'base',
   rank = null,
   browseSearch,
 }: ListingSummaryProps) {
+  const assumptions = useScreening((state) => state.assumptions);
   const location = listingLocation(listing);
   const verifyRent = strategy === 'hold' && listing.propertyType === 'Duplex';
 
@@ -29,12 +33,18 @@ export function ListingSummary({
         emphasis="strong"
         to={{
           pathname: `/properties/${encodeURIComponent(listing.id)}`,
-          search: strategy === 'hold' ? '?strategy=hold' : '',
+          search: `?strategy=${strategy}`,
         }}
         state={
           browseSearch === undefined
             ? undefined
-            : { browseSearch, rank, strategy }
+            : {
+                browseSearch,
+                rank,
+                strategy,
+                scenario,
+                assumptionsKey: JSON.stringify(assumptions),
+              }
         }
       >
         {listing.address}

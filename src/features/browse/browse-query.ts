@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Strategy } from '@/domain/finance/evaluate-deal';
+import { readStrategy } from '@/features/deals/strategy-query';
 
 const columns = z.enum([
   'askingPrice',
@@ -42,10 +43,6 @@ export interface BrowseFacets {
   propertyTypes: string[];
 }
 
-export function readStrategy(params: URLSearchParams): Strategy {
-  return params.get('strategy') === 'hold' ? 'hold' : 'flip';
-}
-
 /** Parses a numeric control or URL value without converting blanks into zero. */
 export function parseNumericFilter(key: NumericFilterKey, text: string) {
   if (text.trim() === '') return { valid: true, value: null } as const;
@@ -68,8 +65,9 @@ function readNumericFilter(params: URLSearchParams, key: NumericFilterKey) {
 export function readBrowseQuery(
   params: URLSearchParams,
   facets: BrowseFacets,
+  preferredStrategy: Strategy = 'flip',
 ): BrowseQuery {
-  const strategy = readStrategy(params);
+  const strategy = readStrategy(params, preferredStrategy);
   const status = statusModes.safeParse(params.get('status'));
   const column = columns.safeParse(params.get('sort'));
   const direction = params.get('direction');
@@ -99,7 +97,7 @@ export function readBrowseQuery(
 export function writeBrowseQuery(query: BrowseQuery) {
   const params = new URLSearchParams();
 
-  if (query.strategy === 'hold') params.set('strategy', 'hold');
+  params.set('strategy', query.strategy);
   if (query.search.trim()) params.set('q', query.search);
   for (const city of query.cities) params.append('city', city);
   for (const type of query.propertyTypes) params.append('type', type);

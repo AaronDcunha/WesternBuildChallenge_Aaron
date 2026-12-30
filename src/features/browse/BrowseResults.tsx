@@ -45,6 +45,7 @@ function BrowseListing({
       <ListingSummary
         listing={listing}
         strategy={evaluation.strategy}
+        scenario={evaluation.scenario}
         rank={rank}
         browseSearch={browseSearch}
       />

@@ -11,6 +11,7 @@ import { PropertyDetailPage } from '@/features/property-detail/PropertyDetailPag
 import { ShortlistFeedback } from '@/features/shortlist/ShortlistFeedback';
 import { ShortlistPage } from '@/features/shortlist/ShortlistPage';
 import { ShortlistProvider } from '@/state/ShortlistProvider';
+import { ScreeningProvider } from '@/state/ScreeningProvider';
 import { useShortlist } from '@/state/shortlist-context';
 import { useRouteScroll } from './use-route-scroll';
 
@@ -60,24 +61,26 @@ export function App({
 }) {
   return (
     <ShortlistProvider>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<BrowsePage catalog={catalog} />} />
-          <Route
-            path="properties/:id"
-            element={<PropertyDetailPage listings={catalog.listings} />}
-          />
-          <Route
-            path="shortlist"
-            element={<ShortlistPage listings={catalog.listings} />}
-          />
+      <ScreeningProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<BrowsePage catalog={catalog} />} />
+            <Route
+              path="properties/:id"
+              element={<PropertyDetailPage listings={catalog.listings} />}
+            />
+            <Route
+              path="shortlist"
+              element={<ShortlistPage listings={catalog.listings} />}
+            />
 
-          {import.meta.env.DEV && (
-            <Route path="dev/theme" element={<ThemePreviewPage />} />
-          )}
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+            {import.meta.env.DEV && (
+              <Route path="dev/theme" element={<ThemePreviewPage />} />
+            )}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </ScreeningProvider>
     </ShortlistProvider>
   );
 }

@@ -1,11 +1,11 @@
 import { createStore } from 'zustand/vanilla';
+import { shortlistConfig } from '@/domain/marketplace-config';
 import {
   loadShortlist,
   savedListingIdSchema,
   writeShortlist,
-  type ShortlistStorageAccess,
-  type ShortlistStorageStatus,
 } from './shortlist-storage';
+import type { BrowserStorageAccess, StorageStatus } from './versioned-storage';
 
 interface ShortlistChange {
   readonly kind: 'saved' | 'removed';
@@ -14,10 +14,12 @@ interface ShortlistChange {
 
 export interface ShortlistState {
   readonly savedIds: readonly string[];
-  readonly storageStatus: ShortlistStorageStatus;
+  readonly storageStatus: StorageStatus;
+  readonly comparedIds: readonly string[];
   readonly lastChange: ShortlistChange | null;
   save: (id: string, label: string) => void;
   remove: (id: string, label: string) => void;
+  setComparedIds: (ids: readonly string[]) => void;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface ShortlistState {
  * in-memory shortlist even when persistence fails, and repeated actions are no-ops.
  */
 export function createShortlistStore(
-  getStorage: ShortlistStorageAccess = () => window.localStorage,
+  getStorage: BrowserStorageAccess = () => window.localStorage,
 ) {
   const initial = loadShortlist(getStorage);
 
@@ -41,11 +43,15 @@ export function createShortlistStore(
           ? status
           : writeShortlist(getStorage, savedIds);
 
-      set({ savedIds, storageStatus, lastChange });
+      const comparedIds = get().comparedIds.filter((id) =>
+        savedIds.includes(id),
+      );
+      set({ savedIds, storageStatus, lastChange, comparedIds });
     }
 
     return {
       savedIds: initial.savedIds,
+      comparedIds: [],
       storageStatus: initial.status,
       lastChange: null,
       save(id, label) {
@@ -66,6 +72,14 @@ export function createShortlistStore(
           savedIds.filter((savedId) => savedId !== id),
           { kind: 'removed', label },
         );
+      },
+      setComparedIds(ids) {
+        const { savedIds } = get();
+        const comparedIds = [
+          ...new Set(ids.filter((id) => savedIds.includes(id))),
+        ];
+
+        set({ comparedIds: comparedIds.slice(0, shortlistConfig.maxCompared) });
       },
     };
   });

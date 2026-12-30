@@ -1,4 +1,22 @@
 @layer components {
+  .ui-action-row {
+    @apply flex flex-wrap items-center;
+    gap: var(--space-regular);
+  }
+
+  .ui-modal {
+    @apply rounded-control border border-border bg-card text-foreground;
+    inset: 0;
+    margin: auto;
+    max-inline-size: min(32rem, calc(100% - 2 * var(--page-gutter)));
+    max-block-size: calc(100% - 2 * var(--page-gutter));
+    overflow: auto;
+    padding: var(--space-roomy);
+  }
+
+  .ui-modal::backdrop {
+    background: var(--modal-scrim);
+  }
   .site-container {
     max-inline-size: var(--page-content-width);
     margin-inline: auto;

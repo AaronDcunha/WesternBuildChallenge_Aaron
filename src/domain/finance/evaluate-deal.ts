@@ -14,12 +14,23 @@ export type Strategy = 'flip' | 'hold';
 const { scenarioMultipliers } = financeConfig;
 
 export type Scenario = keyof typeof scenarioMultipliers;
+export type SensitivityInput = 'repairs' | 'resale' | 'rent';
+type SensitivityOverride = { input: SensitivityInput; valueUsd: number };
 
 interface DealEvaluation {
   readonly scenario: Scenario;
   readonly purchasePriceUsd: Metric;
   readonly buyerClosingCostUsd: Metric;
   readonly initialRepairsUsd: Metric;
+}
+
+/** Replaces a valid source metric with a modeled amount, which can exceed source catalog bounds. */
+function modeledAmount(
+  source: Metric,
+  multiplier: number,
+  valueUsd?: number,
+): Metric {
+  return mapMetric(source, (value) => valueUsd ?? value * multiplier);
 }
 
 export interface FlipEvaluation extends DealEvaluation {
@@ -52,6 +63,7 @@ function acquisitionInputs(
   listing: Listing,
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): DealEvaluation {
   const purchasePriceUsd = readAmount(listing.askingPriceUsd, 'askingPriceUsd');
 
@@ -60,9 +72,10 @@ function acquisitionInputs(
     (price) => price * assumptions.buyerClosingRate,
   );
 
-  const initialRepairsUsd = mapMetric(
+  const initialRepairsUsd = modeledAmount(
     readAmount(listing.repairEstimateUsd, 'repairEstimateUsd'),
-    (repairs) => repairs * scenarioMultipliers[scenario].repairs,
+    scenarioMultipliers[scenario].repairs,
+    override?.input === 'repairs' ? override.valueUsd : undefined,
   );
 
   return { scenario, purchasePriceUsd, buyerClosingCostUsd, initialRepairsUsd };
@@ -73,14 +86,21 @@ function evaluateFlip(
   listing: Listing,
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): FlipEvaluation {
-  const acquisition = acquisitionInputs(listing, assumptions, scenario);
+  const acquisition = acquisitionInputs(
+    listing,
+    assumptions,
+    scenario,
+    override,
+  );
   const { purchasePriceUsd, buyerClosingCostUsd, initialRepairsUsd } =
     acquisition;
 
-  const resalePriceUsd = mapMetric(
+  const resalePriceUsd = modeledAmount(
     readAmount(listing.arvEstimateUsd, 'arvEstimateUsd'),
-    (arv) => arv * scenarioMultipliers[scenario].resale,
+    scenarioMultipliers[scenario].resale,
+    override?.input === 'resale' ? override.valueUsd : undefined,
   );
 
   const purchaseAndRepairsUsd = combineMetrics(
@@ -141,8 +161,14 @@ function evaluateHold(
   listing: Listing,
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): HoldEvaluation {
-  const acquisition = acquisitionInputs(listing, assumptions, scenario);
+  const acquisition = acquisitionInputs(
+    listing,
+    assumptions,
+    scenario,
+    override,
+  );
   const { purchasePriceUsd, buyerClosingCostUsd, initialRepairsUsd } =
     acquisition;
 
@@ -150,9 +176,10 @@ function evaluateHold(
     listing.monthlyRentEstimateUsd,
     'monthlyRentEstimateUsd',
   );
-  const monthlyRentUsd = mapMetric(
+  const monthlyRentUsd = modeledAmount(
     baseMonthlyRentUsd,
-    (rent) => rent * scenarioMultipliers[scenario].rent,
+    scenarioMultipliers[scenario].rent,
+    override?.input === 'rent' ? override.valueUsd : undefined,
   );
 
   const annualScheduledRentUsd = mapMetric(monthlyRentUsd, (rent) => 12 * rent);
@@ -202,32 +229,37 @@ function evaluateHold(
 /**
  * Evaluates a normalized listing with validated assumptions. Each scenario
  * starts from the original estimates. Unavailable inputs affect only dependent metrics.
+ * A sensitivity override replaces one modeled USD amount and leaves other inputs fixed.
  */
 export function evaluateDeal(
   listing: Listing,
   strategy: 'flip',
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): FlipEvaluation;
 export function evaluateDeal(
   listing: Listing,
   strategy: 'hold',
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): HoldEvaluation;
 export function evaluateDeal(
   listing: Listing,
   strategy: Strategy,
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): FlipEvaluation | HoldEvaluation;
 export function evaluateDeal(
   listing: Listing,
   strategy: Strategy,
   assumptions: FinanceAssumptions,
   scenario: Scenario,
+  override?: SensitivityOverride,
 ): FlipEvaluation | HoldEvaluation {
   return strategy === 'flip'
-    ? evaluateFlip(listing, assumptions, scenario)
-    : evaluateHold(listing, assumptions, scenario);
+    ? evaluateFlip(listing, assumptions, scenario, override)
+    : evaluateHold(listing, assumptions, scenario, override);
 }

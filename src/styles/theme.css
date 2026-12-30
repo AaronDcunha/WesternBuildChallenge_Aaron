@@ -9,6 +9,10 @@
 
   --positive: #14623b;
   --negative: #a02935;
+  --modal-scrim: rgb(32 36 43 / 42%);
+  --chart-base: #245abc;
+  --chart-stress: #956033;
+  --chart-guide: #535d69;
 
   --radius: 0.375rem;
   --font-family: system-ui, sans-serif;
@@ -25,4 +29,5 @@
   --page-gutter: var(--space-roomy);
   --header-padding: var(--space-roomy);
   --page-padding: var(--space-shell);
+  --finance-chart-height: 15rem;
 }

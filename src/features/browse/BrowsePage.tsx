@@ -4,6 +4,8 @@ import { Stack } from '@/components/layout/Stack';
 import { PageIntro } from '@/components/ui/PageIntro';
 import { Text } from '@/components/ui/Text';
 import type { ListingCatalog } from '@/domain/properties/listing';
+import { useScreening } from '@/state/screening-context';
+import { scenarioLabels } from '@/features/assumptions/scenarios';
 import { BrowseFilters } from './BrowseFilters';
 import { BrowseResults } from './BrowseResults';
 import {
@@ -18,6 +20,10 @@ export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
   const [params, setParams] = useSearchParams();
   const { search } = useLocation();
   const [resetVersion, setResetVersion] = useState(0);
+  const preferredStrategy = useScreening((state) => state.preferredStrategy);
+  const preferStrategy = useScreening((state) => state.preferStrategy);
+  const assumptions = useScreening((state) => state.assumptions);
+  const scenario = useScreening((state) => state.scenario);
 
   const facets = useMemo(() => {
     const cities = catalog.listings.flatMap(({ city }) =>
@@ -33,23 +39,33 @@ export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
   }, [catalog.listings]);
 
   const query = useMemo(
-    () => readBrowseQuery(params, facets),
-    [params, facets],
+    () => readBrowseQuery(params, facets, preferredStrategy),
+    [params, facets, preferredStrategy],
   );
-  const results = useBrowseTable(catalog.listings, query);
+  const results = useBrowseTable(
+    catalog.listings,
+    query,
+    assumptions,
+    scenario,
+  );
   const pendingCount = catalog.listings.filter(
     ({ status }) => status?.label === 'Pending',
   ).length;
 
+  /** Replaces the applied Browse query and remembers an explicit strategy choice. */
   function updateQuery(change: Partial<BrowseQuery>) {
     setParams(writeBrowseQuery({ ...query, ...change }), { replace: true });
+    if (change.strategy !== undefined) preferStrategy(change.strategy);
   }
 
   /** Clears filters and sort while preserving the chosen investment strategy. */
   function resetFilters() {
-    setParams(query.strategy === 'hold' ? { strategy: 'hold' } : {}, {
-      replace: true,
-    });
+    setParams(
+      { strategy: query.strategy },
+      {
+        replace: true,
+      },
+    );
     setResetVersion((version) => version + 1);
   }
 
@@ -66,7 +82,7 @@ export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
     <Stack gap="page">
       <PageIntro
         title="Browse properties"
-        description="Screen the supplied listings with base investment assumptions."
+        description={`Screen the supplied listings using ${scenarioLabels[scenario]} estimates.`}
       />
 
       {catalog.diagnostics.length > 0 && (
@@ -81,6 +97,8 @@ export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
         query={query}
         facets={facets}
         pendingCount={pendingCount}
+        assumptions={assumptions}
+        scenario={scenario}
         onChange={updateQuery}
         onReset={resetFilters}
       />

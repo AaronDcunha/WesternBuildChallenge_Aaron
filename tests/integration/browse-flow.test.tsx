@@ -1,10 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { App } from '@/app/App';
 import type { Listing, ListingCatalog } from '@/domain/properties/listing';
+import { screeningStorageKey } from '@/state/screening-store';
 import { workedListing } from '../fixtures/finance-listing';
+
+beforeEach(() => localStorage.removeItem(screeningStorageKey));
 
 function listing(
   id: string,
@@ -224,7 +227,11 @@ it('opens a Hold detail deep link and explains its figures', async () => {
     screen.getByRole('heading', { name: '7250 Hickory Ct' }),
   ).toBeVisible();
   expect(screen.getByRole('radio', { name: 'Hold' })).toBeChecked();
-  expect(screen.getByText('10.36%')).toBeVisible();
+  expect(
+    within(screen.getByRole('region', { name: 'Base estimate' })).getByText(
+      '10.36%',
+    ),
+  ).toBeVisible();
   expect(screen.getAllByText('$109,850')).toHaveLength(2);
   expect(
     screen.getByText(/Verify that the rent estimate covers the entire duplex/),

@@ -19,6 +19,23 @@ export function formatPercent(value: number) {
   return `${decimal.format(value)}%`;
 }
 
+/** Formats a signed change, preserving an unavailable result if either metric is absent. */
+export function formatMetricChange(
+  base: Metric,
+  stress: Metric,
+  unit: 'usd' | 'points',
+): string {
+  if (base.value === null || stress.value === null) return 'Unavailable';
+
+  const change = stress.value - base.value;
+  if (!Number.isFinite(change)) return 'Unavailable';
+
+  const formatted =
+    unit === 'usd'
+      ? formatUsd(change)
+      : `${decimal.format(change)} percentage points`;
+  return change > 0 ? `+${formatted}` : formatted;
+}
 export function listingLocation(listing: Listing) {
   return [listing.city, listing.state, listing.zip].filter(Boolean).join(' ');
 }

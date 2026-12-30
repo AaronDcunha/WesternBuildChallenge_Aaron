@@ -5,6 +5,8 @@ export const catalogConfig = {
   yearBuilt: { min: 1000, max: 9999 },
 } as const;
 
+export const shortlistConfig = { minCompared: 2, maxCompared: 3 } as const;
+
 /** Screening settings. Rates are decimal fractions, and amounts are in USD. */
 export const financeConfig = {
   assumptionLimits: {
