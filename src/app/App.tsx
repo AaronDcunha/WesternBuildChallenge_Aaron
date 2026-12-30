@@ -34,7 +34,7 @@ const bundledCatalog =
   import.meta.env.MODE === 'test' ? loadBundledCatalog() : undefined;
 type LocalCatalog = ReturnType<typeof useBrowserWorkspace>;
 
-/** Renders shared navigation and the active route, with a theme link in development builds. */
+/** Renders shared navigation and the active route. */
 function AppLayout({ local }: { local?: LocalCatalog }) {
   const savedCount = useShortlist((state) => state.savedIds.length);
 
@@ -53,9 +53,7 @@ function AppLayout({ local }: { local?: LocalCatalog }) {
           { label: 'My catalog', to: '/catalog' },
         ]
       : []),
-    ...(import.meta.env.DEV
-      ? [{ label: 'Theme preview', to: '/dev/theme' }]
-      : []),
+    { label: 'Theme preview', to: '/dev/theme' },
   ];
 
   return (
@@ -105,7 +103,7 @@ function NotFoundPage() {
   );
 }
 
-/** Defines the marketplace routes, including unknown-path recovery and the development-only preview. */
+/** Defines the marketplace routes, including Theme Preview and unknown-path recovery. */
 export function App({
   catalog = bundledCatalog,
   local,
@@ -189,6 +187,11 @@ export function App({
                       <SavedSearchesPage
                         key={local.workspace?.id}
                         searches={local.workspace?.searches ?? []}
+                        onDelete={
+                          local.workspace && !local.unavailable
+                            ? local.deleteSearch
+                            : undefined
+                        }
                         onSave={
                           local.workspace && !local.unavailable
                             ? local.saveSearch
@@ -218,9 +221,7 @@ export function App({
                 </>
               )}
 
-              {import.meta.env.DEV && (
-                <Route path="dev/theme" element={<ThemePreviewPage />} />
-              )}
+              <Route path="dev/theme" element={<ThemePreviewPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

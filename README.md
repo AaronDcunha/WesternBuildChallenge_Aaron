@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The development-only theme preview is at `/#/dev/theme`. Shared theme values are in [theme.css](src/styles/theme.css).
+Open the local URL printed by Vite. **Theme preview** is available from the navigation in local and public builds. Preview edits apply until you leave the page. Shared theme values are in [theme.css](src/styles/theme.css).
 
 The 30 included synthetic listings are available as a sample. For real work, open **My catalog** at `/#/catalog`.
 
@@ -80,6 +80,8 @@ The shortlist stays with the catalog in the same browser profile. A copied prope
 
 Alerts appear when an added or edited listing moves into the match set of an enabled search. Existing matches produce no alerts when you save, edit, or resume a search. Saved searches, alerts, and read state stay in IndexedDB for this browser workspace. Adding to the catalog keeps them. Replacing the catalog starts a fresh workspace. The in-app inbox evaluates changes you make in the app and is available after reload. Catalog JSON downloads contain listings and IDs.
 
+To remove a saved search, choose **Delete** in **Saved searches** and confirm. This also removes its alerts from the inbox.
+
 ## Financial formulas and assumptions
 
 The app models an all-cash purchase at the asking price so listings can be compared before Maya has an offer price or financing terms. All amounts are in USD. Flip returns cover one project. Hold returns describe a stabilized year. Both exclude financing and income taxes. Hold also excludes appreciation and resale proceeds.
@@ -137,4 +139,4 @@ The main measure is annual net yield on cost. It accounts for vacancy, operating
 
 See the [delivery roadmap](ROADMAP.md) for verification gates and [project decisions](DECISIONS.md) for the reasoning behind the browser-only catalog and snapshot-based alerts.
 
-The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries. In the development theme preview, use a color picker or enter a six-digit hex value to edit the palette live. Download the palette as CSS to apply it to the shared stylesheet.
+The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries. In Theme Preview, use a color picker or enter a six-digit hex value to edit the palette live. Download the palette as CSS to apply it to the shared stylesheet.

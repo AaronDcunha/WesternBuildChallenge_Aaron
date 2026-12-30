@@ -168,6 +168,19 @@ export const browserWorkspace = {
       return { workspace: { ...current, searches }, result: search };
     }),
 
+  /** Deletes a confirmed search revision and its alerts in the same transaction. */
+  deleteSearch: (workspaceId: string, search: SavedSearch) =>
+    runTransaction<boolean>('readwrite', (current) => {
+      const latest = current.searches.find(({ id }) => id === search.id);
+      if (current.id !== workspaceId || latest?.revision !== search.revision) {
+        return { workspace: current, result: false };
+      }
+
+      const searches = current.searches.filter(({ id }) => id !== search.id);
+      const alerts = current.alerts.filter(({ searchId }) => searchId !== search.id);
+      return { workspace: { ...current, searches, alerts }, result: true };
+    }),
+
   /** Marks a local alert as read, leaving other alerts and the catalog revision untouched. */
   readAlert: (workspaceId: string, alertId: string) =>
     runTransaction<boolean>('readwrite', (current) => {

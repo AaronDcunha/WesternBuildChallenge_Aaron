@@ -208,6 +208,26 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
   ).toHaveValue('12');
 });
 
+// Cancelling preserves the search, and a confirmed removal survives reload.
+test('deletes a saved search after confirmation', async ({ page }) => {
+  await page.goto('/');
+  await saveSearch(page, 'Temporary search');
+  await page.getByRole('link', { name: 'Saved searches', exact: true }).click();
+  const remove = page.getByRole('button', {
+    name: 'Delete search Temporary search',
+  });
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await remove.click();
+  await expect(remove).toBeVisible();
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await remove.click();
+  await expect(page.getByText(/No saved searches yet/)).toBeVisible();
+  await page.reload();
+  await expect(remove).toHaveCount(0);
+});
+
 // Paused searches do not backfill matches. Replacing a workspace separates its saved searches and inbox.
 test('pauses and resumes local alerts without backfill and isolates a replacement catalog', async ({
   page,

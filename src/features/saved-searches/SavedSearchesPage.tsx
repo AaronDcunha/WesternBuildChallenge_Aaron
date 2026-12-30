@@ -23,11 +23,40 @@ export type SaveSearch = (
 export function SavedSearchesPage({
   searches,
   onSave,
+  onDelete,
 }: {
   searches: readonly SavedSearch[];
   onSave?: SaveSearch;
+  onDelete?: (search: SavedSearch) => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState<SavedSearch>();
+  const [deleting, setDeleting] = useState<string>();
+  const [deleteError, setDeleteError] = useState('');
+
+  /** Confirms removal before deleting the search and its local alert history. */
+  async function confirmDelete(search: SavedSearch) {
+    if (!onDelete || deleting) return;
+    if (
+      !window.confirm(
+        `Delete “${search.name}” and its alerts from this browser?`,
+      )
+    )
+      return;
+
+    setDeleting(search.id);
+    setDeleteError('');
+    try {
+      if (!(await onDelete(search))) {
+        setDeleteError(
+          'This search changed in another tab. Review the updated list and try again.',
+        );
+      }
+    } catch {
+      setDeleteError('Could not delete the search. Try again.');
+    } finally {
+      setDeleting(undefined);
+    }
+  }
 
   return (
     <Stack gap="page">
@@ -35,6 +64,11 @@ export function SavedSearchesPage({
         title="Saved searches"
         description="Rerun a search with its saved filters, scenario, and investment assumptions."
       />
+      {deleteError && (
+        <Text role="alert" tone="negative">
+          {deleteError}
+        </Text>
+      )}
       {searches.length === 0 ? (
         <Panel>
           <Text>
@@ -62,6 +96,15 @@ export function SavedSearchesPage({
                     aria-label={`Edit details for ${search.name}`}
                   >
                     Edit details
+                  </TextButton>
+                )}
+                {onDelete && (
+                  <TextButton
+                    disabled={!!deleting}
+                    onClick={() => void confirmDelete(search)}
+                    aria-label={`Delete search ${search.name}`}
+                  >
+                    Delete
                   </TextButton>
                 )}
               </ActionRow>

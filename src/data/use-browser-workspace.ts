@@ -75,6 +75,14 @@ export function useBrowserWorkspace() {
     return result;
   }
 
+  /** Removes a confirmed search and shares the committed workspace across tabs. */
+  async function deleteSearch(search: SavedSearch) {
+    if (!workspace) throw new Error('The workspace has not loaded.');
+    const { workspace: next, result } = await browserWorkspace.deleteSearch(workspace.id, search);
+    adopt(next, result);
+    return result;
+  }
+
   /** Persists the read marker and refreshes the navigation count in other tabs. */
   async function readAlert(alertId: string) {
     if (!workspace) throw new Error('The workspace has not loaded.');
@@ -83,5 +91,5 @@ export function useBrowserWorkspace() {
     return result;
   }
 
-  return { workspace, catalog, unavailable, importCatalog, save, saveSearch, readAlert };
+  return { workspace, catalog, unavailable, importCatalog, save, saveSearch, deleteSearch, readAlert };
 }

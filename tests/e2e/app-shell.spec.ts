@@ -22,21 +22,16 @@ test('navigates, reloads a direct link, and returns through browser history', as
   ).toBeVisible();
 });
 
-// Development-only tools must stay out of the production navigation and route tree.
-test('handles production access to the development theme route', async ({
-  page,
-}) => {
-  await page.goto('/#/dev/theme');
-
-  await expect(page.getByRole('link', { name: 'Theme preview' })).toHaveCount(
-    0,
-  );
+// The public build exposes the theme preview in its navigation.
+test('opens Theme preview in production', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Theme preview' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Page not found' }),
+    page.getByRole('heading', { name: 'Theme preview' }),
   ).toBeVisible();
-
-  await page.getByRole('link', { name: 'Back to Browse' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Browse properties' }),
-  ).toBeVisible();
+  const hex = page.getByRole('textbox', { name: 'Primary hex' });
+  await hex.fill('#243e52');
+  await expect(page.locator('html')).toHaveCSS('--palette-slate', '#243e52');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(hex).toHaveValue('#546a7b');
 });
