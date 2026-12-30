@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0–B7 are complete. B8 Mobile-first Visual Refinement is ready for review. The accessibility and tooltip stretch pass and B9 release verification are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+The agreed feature scope is complete, including the mobile-first UI refinements. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -143,6 +143,8 @@ Run `npm test -- src/domain/search/saved-search.test.ts` for matching and alert 
 - Re-run the complete browser suite after layout changes.
 
 ## B9 · Release verification
+
+**Verification record.** The production build, TypeScript, lint, and formatting passed. All 234 Vitest tests and 34 desktop and mobile Playwright tests passed. The user validated the final UI changes. The timed usability target remains unmeasured. The broader accessibility and tooltip pass remains stretch scope, and deployment is a separate decision.
 
 **Deliver** a verified production build, aligned setup and methodology docs, and a recorded pass or fail for every requirement R1–R14. Hosting is a separate release choice. If deployed, run the same core smoke checks on the target origin.
 

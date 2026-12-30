@@ -1,6 +1,6 @@
 # Investor Marketplace architecture
 
-The app uses React, Vite, strict TypeScript, and hash routing. A static host serves the app and synthetic sample. The browser owns file import, listing edits, and persistence. [PLAN.md](PLAN.md) covers the remaining blocks, and [DECISIONS.md](DECISIONS.md) records the hosting choice.
+The app uses React, Vite, strict TypeScript, and hash routing. A static host serves the app and synthetic sample. The browser owns file import, listing edits, and persistence. [PLAN.md](PLAN.md) records the requirements, and [DECISIONS.md](DECISIONS.md) records the hosting choice.
 
 | Path                                                      | Responsibility                                                                            |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -24,6 +24,8 @@ The app uses React, Vite, strict TypeScript, and hash routing. A static host ser
 Browse renders cards at narrow widths and a sortable table at wider widths. Both consume the same row model and use the shared shortlist button. Search and strategy are visible, and the filter dialog edits the same applied filter state. The five values in `theme.css` feed semantic text, surface, control, and chart tokens. Keep the application’s component styles unlayered so they take precedence over Tailwind’s layered resets. The development preview synchronizes the color pickers and editable hex fields with the in-memory palette. An invalid draft leaves the last valid color applied and blocks export. Leaving the preview restores the stylesheet values.
 
 Listing links keep an ordinary property URL and carry the current in-app location in history state. The router keeps that page mounted behind a native dialog, so dismissing the popup restores the same results, scroll position, and link focus. A direct property URL uses the same header, decision dashboard, and disclosures. Chart components render sensitivity from the domain sampler and scenario comparisons from the same evaluator as the decision figures. The popup keeps its scenario and assumptions local. Saved-search and alert links retain their saved evaluation settings.
+
+Browse extends the property link's click area across each row and card. The bookmark is a separate button above that area. The recommended rank is a desktop column and a mobile badge. A shared result component uses the theme's gain and loss colors for signed outcomes across Browse, Deal Detail, and comparison. Theme Preview labels the five editable palette inputs by their roles and offers Reset to restore the stylesheet defaults.
 
 ## Private catalog
 

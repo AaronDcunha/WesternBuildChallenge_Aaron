@@ -78,7 +78,7 @@ describe('marketplace routing', () => {
     root.setProperty('--palette-slate', '#546a7b');
     try {
       const { unmount } = renderRoute('/dev/theme');
-      const picker = screen.getByLabelText('Primary', { exact: true });
+      const picker = screen.getByLabelText('Primary', { selector: 'input' });
       const hex = screen.getByRole('textbox', { name: 'Primary hex' });
       const download = screen.getByRole('button', {
         name: 'Download palette CSS',

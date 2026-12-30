@@ -33,6 +33,8 @@ The 30 listings span seven markets. The market counts support a location filter,
 
 ## What helps Maya choose three
 
+The property dashboard uses this snapshot to plot how one input changes the estimated outcome and to compare Base, Repairs +20%, and Combined Downside. It also displays asking price per square foot when the recorded living area is positive. This gives Maya a quick property-level reference while keeping the recommended ranking tied to investment return. See the [financial formulas](README.md#financial-formulas-and-assumptions).
+
 - **Browse.** Put market, asking price, availability, and the active strategy’s figures first. Show Flip return and estimated dollar profit together. Show Hold yield and monthly rent together. Let the user see modeled cost beside the budget control or in detail. Keep address, ZIP, city, and state in search and avoid adding independent controls for every source field.
 - **Details and comparison.** Turn inputs into a traceable cost or income breakdown. Show the asking price, calculated cost or investment, repairs, and ARV or rent in matching positions, then display the return and downside delta. A source label, age, and days listed are context to check while investigating a specific property.
 - **Return versus dollars.** On the proposed defaults, P023 leads Flip at 51.80% on $158,520 in project cost and $82,120 in profit. P021 is second at 49.62% on $226,170 in project cost and leads in dollars at $112,230. Rate favors capital efficiency. Dollars favor absolute modeled gain and can favor deals that tie up more capital. Show both and offer a dollar sort.

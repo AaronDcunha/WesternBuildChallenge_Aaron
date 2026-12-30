@@ -1,6 +1,6 @@
 # Investor Marketplace
 
-Investor Marketplace helps Maya review a batch of property listings and identify three fix-and-flip or buy-and-hold leads worth investigating.
+Investor Marketplace is a browser-based real estate screening tool. It helps Maya turn a batch of listings into a shortlist of up to three leads worth investigating by comparing the capital required, potential return, and downside for fix-and-flip and buy-and-hold investments. Maya can use the included sample or work with her own catalog, which stays in her browser.
 
 ## Getting started
 
@@ -62,17 +62,15 @@ npm run test:e2e
 
 Use `npm run test:watch` for focused work and `npm run format` to format project source and tooling configuration.
 
-## Project status
+## General workflow
 
-Browse and Deal Detail use the catalog in the current browser. Browse uses cards on phones and a sortable table on wider screens. Search by location or address, set a maximum estimated cost, or open **More filters** for city, property type, and minimum return.
+1. **Load a batch.** Explore the 30 sample listings or import a JSON or CSV file in **My catalog**.
+2. **Screen in Browse.** Choose **Flip** or **Hold**, review the assumptions, and narrow the list by search, estimated cost, location, property type, status, or minimum return. Start with **Recommended** or sort by a specific figure.
+3. **Inspect a deal.** Click a row or tap a card to open the property. Check the price, cost, return, and sensitivity chart. Switch to **Scenarios** to compare Base, Repairs +20%, and Combined Downside. The exact-value tables and cost breakdown show what drives each estimate. Close the popup to return to the same results and scroll position.
+4. **Save and compare.** Bookmark leads from Browse or the property popup. In **Shortlist**, select two or three properties and compare costs, returns, and risk flags under the same assumptions. Use the comparison to decide which leads warrant further investigation and which inputs to verify.
+5. **Keep a search.** Save criteria you expect to reuse and enable alerts for listings that newly match after a local catalog change.
 
-Browse keeps search and investment strategy in view. Open Filters to set the cost cap, status, location, property type, return, or assumptions. Recommended order shows rank in a desktop column or a mobile badge. Profit, net operating income, and returns use green for positive values and red for negative values. Click a row or tap a card to open the property. The bookmark icon saves or removes it directly from Browse.
-
-Selecting a listing opens a detail popup over the current screen. The header shows asking price, status, and bookmark and copy-link actions. The dashboard pairs key figures with valuation sensitivity for resale, rent, or repairs and a Base, Repairs +20%, or Downside comparison. Both charts model the supplied snapshot. Historical prices are unavailable. Check exact values under the chart and open the breakdown, property facts, or assumptions below the dashboard. Use the X, tap outside the popup, press Escape, or go Back to return to the same results and scroll position. A copied listing link opens a standalone detail page using the recipient’s browser catalog. Strategy and assumption changes inside a popup apply to that popup.
-
-Use **Save to shortlist** on Browse or Deal Detail. The shortlist persists for its catalog in the same browser profile and site origin. Pending properties stay saved and missing properties remain removable. An edit preserves the listing ID, so saved properties and open comparisons pick up the saved figures, including in other tabs of the same browser profile.
-
-Select two or three saved properties to compare costs, returns, and risk flags. Comparison charts show Flip profit in dollars or Hold net yield in percent. Deal Detail lets you vary repairs and either resale price or monthly rent, with an exact values table next to the chart.
+The shortlist stays with the catalog in the same browser profile. A copied property link opens the listing from the catalog available to the person using the link. Changes to strategy or assumptions inside a popup apply to that popup.
 
 ## Saved searches and alerts
 
@@ -82,14 +80,61 @@ Select two or three saved properties to compare costs, returns, and risk flags. 
 
 Alerts appear when an added or edited listing moves into the match set of an enabled search. Existing matches produce no alerts when you save, edit, or resume a search. Saved searches, alerts, and read state stay in IndexedDB for this browser workspace. Adding to the catalog keeps them. Replacing the catalog starts a fresh workspace. The in-app inbox evaluates changes you make in the app and is available after reload. Catalog JSON downloads contain listings and IDs.
 
-## Screening assumptions
+## Financial formulas and assumptions
 
-Use **Edit assumptions** on Browse, Deal Detail, or an active comparison. Defaults are 3% buyer closing costs, 6% seller transaction costs, $750 in monthly flip carrying costs for six months, 5% rental vacancy, and operating expenses at 35% of base scheduled rent. Apply saves the profile and the strategy preference to this browser. Refreshing starts the scenario at Base and clears compare selections.
+The app models an all-cash purchase at the asking price so listings can be compared before Maya has an offer price or financing terms. All amounts are in USD. Flip returns cover one project. Hold returns describe a stabilized year. Both exclude financing and income taxes. Hold also excludes appreciation and resale proceeds.
 
-Flip return on cost is net sale proceeds after selling costs minus project cost, divided by project cost. Project cost includes asking price, buyer closing costs, initial repairs, and carrying costs. Hold net yield on cost is annual rent after vacancy and operating expenses divided by asking price, buyer closing costs, and initial repairs. These estimates exclude financing and income taxes. Hold uses the listing repairs as a rental-ready proxy and assumes duplex rent covers the full property.
+### Shared inputs and defaults
 
-**Repairs +20%** changes only the repair estimate. **Combined Downside** also reduces Flip resale by 5% or Hold rent by 10%, with operating expense dollars tied to the original rent estimate. While Browse is set to Base, Detail and comparison show Combined Downside alongside Base so Maya can see the exposure without changing the Browse screen.
+| Input                    | Default and rationale                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Purchase price           | Asking price is the common starting point across listings.                                                                                             |
+| Buyer closing costs      | Asking price × 3%. A configurable allowance includes acquisition costs in both strategies.                                                             |
+| Repairs                  | Listing repair estimate × the scenario multiplier. Hold uses the same estimate as a rental-ready proxy because the listing provides one repair budget. |
+| Flip carrying costs      | $750 per month × 6 months. Separate settings let Maya test monthly cost and project duration independently.                                            |
+| Seller transaction costs | Modeled resale price × 6%. Applying the rate to each scenario's resale price keeps sale costs consistent with proceeds.                                |
+| Hold vacancy             | 5% of modeled scheduled rent. This accounts for periods without rent collection.                                                                       |
+| Hold operating expenses  | 35% of original annual scheduled rent. Holding these dollars steady when rent falls avoids assuming expenses decline alongside revenue.                |
 
-See the [delivery roadmap](ROADMAP.md) for dependencies and test gates, and the [implementation plan](PLAN.md) for formulas, assumptions, limitations, and release scope.
+These defaults are editable screening assumptions. Use **Edit assumptions** in Browse, Deal Detail, or Compare. For duplexes, the model assumes the estimate covers the whole property. Verify that assumption before relying on the result.
+
+### Fix-and-flip
+
+The main measure is return on project cost. It lets Maya compare profit relative to the capital a deal takes.
+
+| Metric                  | Formula                                                               |
+| ----------------------- | --------------------------------------------------------------------- |
+| Modeled resale price    | Listing after-repair value (ARV) × resale scenario multiplier         |
+| Renovation spread       | Modeled resale price − asking price − modeled repairs                 |
+| Estimated project cost  | Asking price + buyer closing costs + modeled repairs + carrying costs |
+| Net sale proceeds       | Modeled resale price − seller transaction costs                       |
+| Estimated profit        | Net sale proceeds − estimated project cost                            |
+| Return on cost (%)      | 100 × estimated profit ÷ estimated project cost                       |
+| Break-even resale price | Estimated project cost ÷ (1 − seller transaction rate)                |
+
+### Buy-and-hold
+
+The main measure is annual net yield on cost. It accounts for vacancy, operating expenses, and the upfront investment needed to rent the property.
+
+| Metric                            | Formula                                                      |
+| --------------------------------- | ------------------------------------------------------------ |
+| Modeled monthly rent              | Listing monthly rent estimate × rent scenario multiplier     |
+| Annual scheduled rent             | Modeled monthly rent × 12                                    |
+| Annual collected rent             | Annual scheduled rent × (1 − vacancy rate)                   |
+| Annual operating expenses         | Original monthly rent estimate × 12 × operating expense rate |
+| Annual net operating income (NOI) | Annual collected rent − annual operating expenses            |
+| Estimated initial investment      | Asking price + buyer closing costs + modeled repairs         |
+| Annual net yield on cost (%)      | 100 × annual NOI ÷ estimated initial investment              |
+| Gross yield on asking price (%)   | 100 × annual scheduled rent ÷ asking price                   |
+
+### Scenarios, filters, and ranking
+
+- **Base** uses the original estimates. **Repairs +20%** multiplies repairs by 1.20. **Combined Downside** applies the same repair increase and multiplies Flip resale by 0.95 or Hold rent by 0.90. Each scenario starts from the original estimates so applying one never compounds another.
+- **Sensitivity** varies one input at a time, sampling 80%, 90%, 100%, 110%, and 120% of the original amount. The chart includes an in-range break-even resale point where available. It plots Flip profit or Hold net yield and uses the same formulas as the dashboard. The inputs are listing snapshots and provide no historical price series.
+- **Change from Base** subtracts the Base figure from the scenario figure. Cost change is in dollars, and return change is in percentage points. **Price per sq ft** is asking price divided by reported living area.
+- **Max estimated cost** caps total project cost for Flip or initial investment for Hold under the current assumptions and scenario. This gives Maya a budget filter that accounts for more than asking price. The ceiling is inclusive, and an unavailable cost is excluded while a cap is active.
+- **Recommended** ranks Active and New listings with a calculable return by highest strategy return, then highest dollar profit or NOI, then listing ID. Pending listings can be viewed through the status filter and stay unranked. Rankings use unrounded values. Missing and invalid inputs leave dependent calculations unavailable. Ratios also require a positive denominator, and genuine modeled losses remain visible.
+
+See the [delivery roadmap](ROADMAP.md) for verification gates and [project decisions](DECISIONS.md) for the reasoning behind the browser-only catalog and snapshot-based alerts.
 
 The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries. In the development theme preview, use a color picker or enter a six-digit hex value to edit the palette live. Download the palette as CSS to apply it to the shared stylesheet.
