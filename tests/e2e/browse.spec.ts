@@ -72,12 +72,12 @@ test('filters Browse, opens a Hold deal, and restores the applied controls', asy
       .getByRole('group', { name: 'Sensitivity chart' })
       .locator('svg.recharts-surface')
       .first(),
-  ).toBeInViewport({ ratio: 0.98 });
+  ).toBeInViewport({ ratio: isMobile ? 0.8 : 0.98 });
   await expect(
     preview.getByRole('combobox', { name: 'Vary one input' }),
   ).toHaveValue('rent');
 
-  await preview.getByRole('radio', { name: 'Flip' }).click();
+  await overview.getByRole('radio', { name: 'Flip' }).click();
   await expect(
     overview.getByText('Estimated profit', { exact: true }),
   ).toBeVisible();

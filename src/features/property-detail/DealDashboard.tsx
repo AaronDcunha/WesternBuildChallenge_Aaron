@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FactGrid } from '@/components/ui/FactGrid';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeading } from '@/components/ui/Text';
@@ -17,11 +18,13 @@ export function DealDashboard({
   assumptions,
   active,
   evaluations,
+  strategyControl,
 }: {
   listing: Listing;
   assumptions: FinanceAssumptions;
   active: Evaluation;
   evaluations: readonly [Evaluation, Evaluation, Evaluation];
+  strategyControl: ReactNode;
 }) {
   const flip = active.strategy === 'flip';
   const figures = dealSummary(active);
@@ -73,6 +76,7 @@ export function DealDashboard({
             { label: 'Beds / baths', value: bedsBaths },
           ]}
         />
+        {strategyControl}
       </Panel>
       <DealCharts
         listing={listing}

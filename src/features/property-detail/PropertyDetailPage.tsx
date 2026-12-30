@@ -129,27 +129,28 @@ export function PropertyDetailPage({
         assumptions={assumptions}
         active={evaluation}
         evaluations={[base, repairs, downside]}
+        strategyControl={
+          saved ? (
+            <Text size="small" tone="muted">
+              Saved search settings · {strategy === 'flip' ? 'Flip' : 'Hold'} ·{' '}
+              {scenarioLabels[scenario]}
+            </Text>
+          ) : (
+            <StrategySelect
+              compact
+              strategy={strategy}
+              onChange={(next) => {
+                setParams(
+                  { strategy: next },
+                  { replace: true, state: location.state },
+                );
+                if (!onClose) preferStrategy(next);
+              }}
+            />
+          )
+        }
       />
       <DealReview listing={listing} base={base} stress={stress} rank={rank} />
-      <Stack gap="compact">
-        {saved ? (
-          <Text size="small" tone="muted">
-            Saved search settings · {strategy === 'flip' ? 'Flip' : 'Hold'} ·{' '}
-            {scenarioLabels[scenario]}
-          </Text>
-        ) : (
-          <StrategySelect
-            strategy={strategy}
-            onChange={(next) => {
-              setParams(
-                { strategy: next },
-                { replace: true, state: location.state },
-              );
-              if (!onClose) preferStrategy(next);
-            }}
-          />
-        )}
-      </Stack>
       <Disclosure title="Cost and return breakdown">
         <DealBreakdown evaluation={evaluation} assumptions={assumptions} />
       </Disclosure>
