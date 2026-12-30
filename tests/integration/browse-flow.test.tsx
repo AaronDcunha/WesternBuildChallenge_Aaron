@@ -129,6 +129,7 @@ it('filters returns with a negative minimum and excludes unavailable returns', (
 it('keeps the previous cap during an invalid edit and resets it on clear', async () => {
   const user = userEvent.setup();
   open('/?maxModeledCost=0');
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
 
   await user.type(
     screen.getByRole('textbox', { name: 'Max estimated cost' }),
@@ -145,6 +146,7 @@ it('keeps the previous cap during an invalid edit and resets it on clear', async
   await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
   expect(
     screen.getByRole('textbox', { name: 'Max estimated cost' }),
   ).toHaveValue('');
@@ -196,6 +198,7 @@ it('lets Maya view Pending deals without promoting them in Recommended order', a
   open('/?strategy=hold');
 
   expect(resultNames()).not.toContain('4166 Pine Ave');
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
 
   await user.selectOptions(
     screen.getByRole('combobox', { name: 'Listing status' }),
@@ -233,9 +236,7 @@ it('opens a Hold detail deep link and explains its figures', async () => {
     ),
   ).toBeVisible();
   expect(screen.getAllByText('$109,850')).toHaveLength(2);
-  expect(
-    screen.getByText(/Verify that the rent estimate covers the entire duplex/),
-  ).toBeVisible();
+  expect(screen.getByText(/Confirm rent covers both units/)).toBeVisible();
 
   await user.click(screen.getByRole('link', { name: 'Back to Browse' }));
 

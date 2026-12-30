@@ -40,15 +40,19 @@ it('reorders recommended Browse results when switching scenarios', async () => {
     heavy.address,
     light.address,
   ]);
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
   await user.selectOptions(
     screen.getByRole('combobox', { name: 'Scenario' }),
     'repairs-plus-20',
   );
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   expect(results.getAllByRole('link').map((link) => link.textContent)).toEqual([
     light.address,
     heavy.address,
   ]);
-  expect(results.getAllByRole('row')[1]).toHaveTextContent('Rank 1');
+  expect(
+    within(results.getAllByRole('row')[1]!).getByRole('cell', { name: '1' }),
+  ).toBeVisible();
 });
 
 // Four saved properties stay saved when three are selected. Removing selections updates the grid.
@@ -134,10 +138,13 @@ it('recalculates the Browse cap only for an applied scenario or valid assumption
       <App catalog={{ listings: [listing], diagnostics: [] }} />
     </MemoryRouter>,
   );
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
   const scenario = screen.getByRole('combobox', { name: 'Scenario' });
   const edit = screen.getByRole('button', { name: 'Edit assumptions' });
   const input = () =>
-    within(screen.getByRole('dialog')).getByRole('textbox', {
+    within(
+      screen.getByRole('dialog', { name: 'Investment assumptions' }),
+    ).getByRole('textbox', {
       name: 'Monthly carrying cost (USD)',
     });
 

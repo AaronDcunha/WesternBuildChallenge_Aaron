@@ -11,3 +11,7 @@ Importing requires a review and confirmation. Replacing a catalog starts a new s
 ## B7 · Local saved searches and alerts
 
 Store saved filters and financial settings for each search in its browser workspace. Editing or re-enabling a search starts from the current catalog, and later catalog changes generate alerts only for newly matching listings. Save those alerts in the same IndexedDB transaction as the catalog change so the inbox needs no background service or catch-up worker. A replacement import starts a new search and alert workspace. Alert history and read status survive reload within the active workspace.
+
+## B8 · Mobile-first listing review
+
+Use a mobile sheet and a centered desktop dialog for listing links inside the app. The underlying results stay mounted and share browser history with the listing. Direct links retain a standalone view. Lead with a compact listing header and a dashboard pairing the chart with the costs, returns, and quick specs Maya uses to screen a deal. Put diligence, full calculations, property facts, and assumptions below the dashboard. The supplied catalog has single estimates, so chart the impact of changing one input and compare Base, Repairs +20%, and Downside with the same calculations. Keep secondary filters available from one dialog and make shortlist state visible from a shared bookmark control. Shared styling derives from `#393D3F`, `#FDFDFF`, `#C6C5B9`, `#62929E`, and `#546A7B`.

@@ -67,15 +67,14 @@ it('shares the save state and announces actions across Browse, Detail, and Short
     }),
   );
 
-  expect(screen.getByRole('link', { name: 'Shortlist (0)' })).toBeVisible();
   expect(screen.getByRole('status')).toHaveTextContent(
-    `${address} removed from shortlist`,
+    `${address} removed from shortlist. 0 saved.`,
   );
 
   await user.click(
     screen.getByRole('button', { name: `Save to shortlist for ${address}` }),
   );
-  await user.click(screen.getByRole('link', { name: 'Back to Browse' }));
+  await user.click(screen.getByRole('button', { name: 'Close listing' }));
   await user.type(
     screen.getByRole('searchbox', { name: 'Search properties' }),
     'no-match',

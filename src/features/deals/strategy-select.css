@@ -1,11 +1,27 @@
-@layer components {
-  .strategy-select {
-    @apply flex flex-wrap;
-    gap: var(--space-regular);
-  }
+.strategy-select {
+  @apply flex flex-wrap;
+  gap: var(--space-compact);
+}
 
-  .strategy-select legend {
-    @apply font-medium;
-    margin-block-end: var(--space-compact);
-  }
+.strategy-select legend {
+  @apply text-sm font-medium;
+  margin-block-end: var(--space-compact);
+}
+
+.strategy-select label {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-compact) var(--space-regular);
+  cursor: pointer;
+  min-block-size: var(--touch-target);
+}
+
+.strategy-select label:has(:checked) {
+  border-color: var(--primary);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.strategy-select input {
+  accent-color: var(--primary);
 }

@@ -75,6 +75,12 @@ async function applyClosingRate(page: Page, rate: string) {
   await dialog.getByRole('button', { name: 'Apply assumptions' }).click();
 }
 
+/** Opens the compact filter dialog so saved and live settings can be edited. */
+async function openFilters(page: Page) {
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Listing filters' });
+}
+
 // A qualifying edit under saved settings creates one durable alert even when live Browse differs.
 test('persists a saved snapshot, updates alerts across tabs, and reruns and edits the search', async ({
   page,
@@ -85,6 +91,7 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
   await page
     .getByRole('searchbox', { name: 'Search properties' })
     .fill('Harbor');
+  const liveFilters = await openFilters(page);
   await page
     .getByRole('textbox', { name: 'Max estimated cost' })
     .fill('135000');
@@ -92,12 +99,15 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
     .getByRole('combobox', { name: 'Scenario' })
     .selectOption('repairs-plus-20');
   await applyClosingRate(page, '4');
+  await liveFilters.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText(/No listings match these filters/)).toBeVisible();
   await saveSearch(page, 'Under my repair budget');
 
+  await openFilters(page);
   await page.getByRole('combobox', { name: 'Scenario' }).selectOption('base');
   await applyClosingRate(page, '12');
   await page.getByRole('textbox', { name: 'Max estimated cost' }).fill('90000');
+  await liveFilters.getByRole('button', { name: 'Done' }).click();
 
   const inbox = await context.newPage();
   await inbox.goto('/#/alerts');
@@ -124,7 +134,9 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
     .getByRole('link', { name: `Open listing ${property.address}` })
     .click();
   await expect(
-    inbox.getByRole('heading', { name: property.address }),
+    inbox
+      .getByRole('dialog', { name: property.address })
+      .getByRole('heading', { name: property.address }),
   ).toBeVisible();
   await expect(
     inbox.getByText(/Saved search settings.*Repairs \+20%/),
@@ -134,7 +146,7 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
       .getByRole('region', { name: 'Repairs +20% estimate' })
       .getByText('$132,500', { exact: true }),
   ).toBeVisible();
-  await inbox.getByRole('link', { name: 'Back to alerts' }).click();
+  await inbox.getByRole('button', { name: 'Close listing' }).click();
   await inbox
     .getByRole('button', { name: `Mark alert for ${property.address} as read` })
     .click();
@@ -149,37 +161,44 @@ test('persists a saved snapshot, updates alerts across tabs, and reruns and edit
   await inbox
     .getByRole('link', { name: 'Run search Under my repair budget' })
     .click();
+  const savedFilters = await openFilters(inbox);
   await expect(
     inbox.getByRole('textbox', { name: 'Max estimated cost' }),
   ).toHaveValue('135000');
   await expect(inbox.getByRole('combobox', { name: 'Scenario' })).toHaveValue(
     'repairs-plus-20',
   );
+  await savedFilters.getByRole('button', { name: 'Done' }).click();
   await inbox
     .getByRole('link', { name: property.address, exact: true })
     .click();
   await expect(inbox.getByText('Rank 1 in your Browse results')).toBeVisible();
-  await inbox.getByRole('link', { name: 'Back to Browse' }).click();
+  await inbox.getByRole('button', { name: 'Close listing' }).click();
   await expect(
     inbox.getByRole('heading', { name: 'Under my repair budget' }),
   ).toBeVisible();
+  await openFilters(inbox);
   await inbox
     .getByRole('textbox', { name: 'Max estimated cost' })
     .fill('130000');
+  await savedFilters.getByRole('button', { name: 'Done' }).click();
   await expect(
     inbox.getByText(/No listings match these filters/),
   ).toBeVisible();
   await inbox.getByRole('button', { name: 'Save search changes' }).click();
   await expect(inbox.getByText('Saved search updated.')).toBeVisible();
   await inbox.reload();
+  await openFilters(inbox);
   await expect(
     inbox.getByRole('textbox', { name: 'Max estimated cost' }),
   ).toHaveValue('130000');
+  await savedFilters.getByRole('button', { name: 'Done' }).click();
   await expect(
     inbox.getByRole('link', { name: 'Alerts (0)', exact: true }),
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Browse', exact: true }).click();
+  await openFilters(page);
   await expect(page.getByRole('combobox', { name: 'Scenario' })).toHaveValue(
     'base',
   );

@@ -19,6 +19,12 @@ The app uses React, Vite, strict TypeScript, and hash routing. A static host ser
 
 `App.tsx` composes the shell and pages through shared layout and UI components. Use named props for layout and presentation options and semantic values from `theme.css`. Feature-specific styling stays with the feature. See [AGENTS.md](AGENTS.md) for naming, import boundaries, and test conventions.
 
+## Mobile layout and listing navigation
+
+Browse renders cards at narrow widths and a sortable table at wider widths. Both consume the same row model and use the shared shortlist button. Search and strategy are visible, and the filter dialog edits the same applied filter state. The five values in `theme.css` feed semantic text, surface, control, and chart tokens. Keep the application’s component styles unlayered so they take precedence over Tailwind’s layered resets. The development preview synchronizes the color pickers and editable hex fields with the in-memory palette. An invalid draft leaves the last valid color applied and blocks export. Leaving the preview restores the stylesheet values.
+
+Listing links keep an ordinary property URL and carry the current in-app location in history state. The router keeps that page mounted behind a native dialog, so dismissing the popup restores the same results, scroll position, and link focus. A direct property URL uses the same header, decision dashboard, and disclosures. Chart components render sensitivity from the domain sampler and scenario comparisons from the same evaluator as the decision figures. The popup keeps its scenario and assumptions local. Saved-search and alert links retain their saved evaluation settings.
+
 ## Private catalog
 
 A file picker supplies files to the browser’s import parser. `normalizeCatalog(unknown)` uses Zod to validate fields independently and returns normalized rows plus diagnostics. Invalid or absent amounts stay unavailable. Equivalent duplicates collapse by ID, conflicting IDs stay out of the catalog, and duplicate addresses are advisory. Only supported source fields are stored.

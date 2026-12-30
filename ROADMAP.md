@@ -1,6 +1,6 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0–B6 are complete. B7 Saved Searches and Alerts is ready for review. B8–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0–B7 are complete. B8 Mobile-first Visual Refinement is ready for review. The accessibility and tooltip stretch pass and B9 release verification are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
@@ -132,7 +132,9 @@ Run `npm test -- src/domain/search/saved-search.test.ts` for matching and alert 
 
 ## B8 · Visual refinement
 
-**Deliver** the final layout and visual treatment on top of working features. Refine the shared theme in one place and complete the development preview’s editing and token export workflow. Keep components movable and reusable. This block completes R14.
+**Deliver** the mobile-first layout, shared palette, and route-backed listing popup. Make the chart and decision figures the first section, with diligence and secondary information below. Keep Browse focused with a compact filter toolbar, aligned table metrics, and bookmark icons. Complete the development preview’s synchronized color pickers, editable hex fields, and CSS export workflow. This block completes R14. The broader accessibility review and additional tooltips are a follow-up stretch pass.
+
+**Verification.** Checked the overview at 360 px and desktop widths. The browser workflow covers the blurred backdrop, X, Escape, Back and Forward, focus and scroll restoration, and standalone listing links. Verified that the development editor updates the chart palette, downloads the edited CSS, and restores the default theme on exit.
 
 **Exit checks**
 

@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
 /** Restores scroll on history navigation while leaving same-screen filter edits in place. */
-export function useRouteScroll() {
-  const { key, pathname } = useLocation();
+export function useRouteScroll({
+  key,
+  pathname,
+}: Pick<ReturnType<typeof useLocation>, 'key' | 'pathname'>) {
   const navigation = useNavigationType();
   const entries = useRef(new Map<string, number>());
   const previousPath = useRef(pathname);

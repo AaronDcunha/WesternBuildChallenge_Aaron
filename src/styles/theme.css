@@ -1,20 +1,43 @@
 :root {
-  --background: #fafafa;
-  --foreground: #20242b;
-  --card: #ffffff;
-  --muted-foreground: #535d69;
-  --border: #ccd1d7;
-  --accent: #e8edf2;
-  --focus: #245abc;
+  --palette-charcoal: #393d3f;
+  --palette-white: #fdfdff;
+  --palette-stone: #c6c5b9;
+  --palette-teal: #62929e;
+  --palette-slate: #546a7b;
+
+  --background: color-mix(
+    in srgb,
+    var(--palette-white) 84%,
+    var(--palette-stone)
+  );
+  --foreground: var(--palette-charcoal);
+  --card: var(--palette-white);
+  --muted-foreground: var(--palette-slate);
+  --border: var(--palette-stone);
+  --control-border: color-mix(
+    in srgb,
+    var(--palette-slate) 68%,
+    var(--palette-stone)
+  );
+  --accent: color-mix(in srgb, var(--palette-white) 80%, var(--palette-teal));
+  --primary: var(--palette-slate);
+  --on-primary: var(--palette-white);
+  --focus: var(--palette-slate);
 
   --positive: #14623b;
   --negative: #a02935;
-  --modal-scrim: rgb(32 36 43 / 42%);
-  --chart-base: #245abc;
-  --chart-stress: #956033;
-  --chart-guide: #535d69;
+  --modal-scrim: color-mix(in srgb, var(--palette-charcoal) 48%, transparent);
+  --modal-blur: 5px;
+  --card-shadow: 0 2px 8px
+    color-mix(in srgb, var(--palette-charcoal) 9%, transparent);
+  --modal-shadow: 0 16px 48px
+    color-mix(in srgb, var(--palette-charcoal) 28%, transparent);
+  --chart-base: var(--palette-slate);
+  --chart-stress: var(--palette-teal);
+  --chart-guide: var(--palette-charcoal);
 
-  --radius: 0.375rem;
+  --radius: 0.75rem;
+  --radius-sheet: 1rem;
   --font-family: system-ui, sans-serif;
 
   --space-tight: 0.25rem;
@@ -26,8 +49,15 @@
   --space-shell: 2rem;
 
   --page-content-width: 72rem;
-  --page-gutter: var(--space-roomy);
+  --page-gutter: clamp(0.875rem, 3vw, var(--space-section));
   --header-padding: var(--space-roomy);
-  --page-padding: var(--space-shell);
+  --page-padding: clamp(1rem, 4vw, var(--space-shell));
+  --touch-target: 2.75rem;
+  --sheet-width: 69rem;
+  --sheet-edge: 0.625rem;
+  --sheet-top-space: clamp(1.25rem, 4dvh, 3rem);
   --finance-chart-height: 15rem;
+  --decision-chart-height: clamp(17.5rem, 36dvh, 19rem);
+  --decision-gap: 1rem;
+  --decision-card-padding: 1rem;
 }

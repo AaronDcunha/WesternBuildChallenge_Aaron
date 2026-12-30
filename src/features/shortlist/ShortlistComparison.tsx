@@ -7,6 +7,7 @@ import type { Strategy } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
 import { ScreeningControls } from '@/features/assumptions/ScreeningControls';
 import { comparisonScenario } from '@/features/assumptions/scenarios';
+import { OutcomeValue } from '@/features/deals/OutcomeValue';
 import { StrategySelect } from '@/features/deals/StrategySelect';
 import { useScreening } from '@/state/screening-context';
 import { buildComparison } from './comparison-model';
@@ -64,11 +65,15 @@ export function ShortlistComparison({
           </tr>
         </thead>
         <tbody>
-          {metrics.map(({ label, values }) => (
+          {metrics.map(({ label, values, outcomes }) => (
             <tr key={label}>
               <th scope="row">{label}</th>
               {properties.map(({ id }, index) => (
-                <td key={id}>{values[index]}</td>
+                <td key={id}>
+                  <OutcomeValue value={outcomes?.[index] ?? null}>
+                    {values[index]}
+                  </OutcomeValue>
+                </td>
               ))}
             </tr>
           ))}
@@ -77,13 +82,17 @@ export function ShortlistComparison({
 
       <div className="shortlist-comparison-mobile">
         <Stack as="section" aria-label="Property comparison">
-          {metrics.map(({ label, values }) => (
+          {metrics.map(({ label, values, outcomes }) => (
             <Panel key={label} density="compact" tone="plain">
               <Text>{label}</Text>
               <FactGrid
                 items={properties.map(({ address, id }, index) => ({
                   label: `${address} (${id})`,
-                  value: values[index],
+                  value: (
+                    <OutcomeValue value={outcomes?.[index] ?? null}>
+                      {values[index]}
+                    </OutcomeValue>
+                  ),
                 }))}
               />
             </Panel>

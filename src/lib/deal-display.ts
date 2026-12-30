@@ -18,16 +18,22 @@ export function formatPercent(value: number) {
   return `${decimal.format(value)}%`;
 }
 
+/** Returns stress minus base, or null when a finite change cannot be calculated. */
+export function metricChange(base: Metric, stress: Metric): number | null {
+  if (base.value === null || stress.value === null) return null;
+
+  const change = stress.value - base.value;
+  return Number.isFinite(change) ? change : null;
+}
+
 /** Formats a signed change, preserving an unavailable result if either metric is absent. */
 export function formatMetricChange(
   base: Metric,
   stress: Metric,
   unit: 'usd' | 'points',
 ): string {
-  if (base.value === null || stress.value === null) return 'Unavailable';
-
-  const change = stress.value - base.value;
-  if (!Number.isFinite(change)) return 'Unavailable';
+  const change = metricChange(base, stress);
+  if (change === null) return 'Unavailable';
 
   const formatted =
     unit === 'usd'

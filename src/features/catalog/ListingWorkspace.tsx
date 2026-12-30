@@ -4,7 +4,7 @@ import { FormField, FormInput } from '@/components/ui/FormControl';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
-import { TextLink } from '@/components/ui/TextLink';
+import { PropertyLink } from '@/features/deals/PropertyLink';
 import type { CatalogEntry } from '@/domain/properties/catalog-contract';
 import type { useBrowserWorkspace } from '@/data/use-browser-workspace';
 import { ListingEditor } from './ListingEditor';
@@ -78,9 +78,7 @@ export function ListingWorkspace({
           <Text role="status">
             Saved {address(saved)} · revision {saved.revision}
           </Text>
-          <TextLink to={`/properties/${encodeURIComponent(saved.id)}`}>
-            View saved listing
-          </TextLink>
+          <PropertyLink id={saved.id}>View saved listing</PropertyLink>
         </Panel>
       )}
       <TextButton onClick={() => setEditing({})}>Add listing</TextButton>

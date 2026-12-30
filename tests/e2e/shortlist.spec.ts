@@ -20,11 +20,12 @@ test('persists three saved properties and removes one after reload', async ({
     .click();
   await browse.getByRole('link', { name: '7250 Hickory Ct' }).click();
   await page
+    .getByRole('dialog', { name: '7250 Hickory Ct' })
     .getByRole('button', { name: 'Save to shortlist for 7250 Hickory Ct' })
     .click();
 
+  await page.getByRole('button', { name: 'Close listing' }).click();
   await expect(page.getByRole('link', { name: 'Shortlist (3)' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to Browse' }).click();
   await page.getByRole('radio', { name: 'Hold' }).click();
   await page
     .getByRole('searchbox', { name: 'Search properties' })

@@ -1,15 +1,198 @@
-@layer components {
-  .deal-breakdown {
-    @apply rounded-control border border-border bg-card;
+.deal-dashboard {
+  display: grid;
+  grid-template-areas: 'metrics' 'chart';
+  gap: var(--decision-gap);
+}
+
+.deal-dashboard > section {
+  gap: var(--space-compact);
+  min-inline-size: 0;
+  padding: var(--decision-card-padding);
+}
+
+.deal-dashboard > section:first-child {
+  grid-area: metrics;
+  align-content: start;
+}
+
+.deal-dashboard > section:last-child {
+  grid-area: chart;
+}
+
+.deal-dashboard .ui-fact-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-compact);
+}
+
+.deal-dashboard .ui-fact-grid dt {
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.deal-dashboard .ui-fact-grid dd {
+  line-height: 1.25;
+  margin-block-start: var(--space-tight);
+}
+
+.deal-chart-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-compact);
+}
+
+.deal-chart-heading .ui-section-heading {
+  font-size: clamp(0.9rem, 2vw, 1.125rem);
+  line-height: 1.2;
+}
+
+.deal-chart-heading p {
+  font-size: 0.73rem;
+  line-height: 1.18;
+}
+
+@media (max-width: 47.999rem) {
+  .deal-dashboard {
+    gap: var(--space-compact);
   }
 
-  .deal-breakdown-line {
-    @apply flex justify-between border-b border-border last:border-b-0;
-    gap: var(--space-regular);
-    padding: var(--space-compact) var(--space-regular);
+  .deal-dashboard > section {
+    padding: var(--space-compact);
   }
 
-  .deal-breakdown-line dd {
-    @apply text-right tabular-nums;
+  .deal-dashboard .ui-fact-grid {
+    gap: var(--space-tight);
   }
+
+  .deal-dashboard .ui-fact-grid[data-variant='metrics'] > div {
+    padding: var(--space-tight) var(--space-compact);
+  }
+
+  .deal-dashboard .ui-fact-grid dd {
+    font-size: clamp(0.78rem, 3.6vw, 1.05rem);
+    margin-block-start: 0.125rem;
+  }
+
+  .deal-chart-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-tight);
+  }
+
+  .deal-chart-heading p {
+    display: none;
+  }
+
+  .deal-chart-heading .deal-chart-controls {
+    inline-size: 100%;
+  }
+}
+
+.deal-chart-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: clamp(9.5rem, 46vw, 16rem);
+  gap: var(--space-compact);
+  font-size: 0.73rem;
+  color: var(--muted-foreground);
+}
+
+.deal-chart-controls select {
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: var(--space-tight);
+  color: var(--foreground);
+}
+
+.deal-chart-plot {
+  display: grid;
+  align-items: center;
+  block-size: var(--decision-chart-height);
+  min-inline-size: 0;
+}
+
+.deal-chart-plot .finance-chart {
+  block-size: 100%;
+}
+
+.deal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tight);
+  position: relative;
+}
+
+.deal-header-price {
+  font-size: clamp(0.75rem, 3vw, 1rem);
+  font-variant-numeric: tabular-nums;
+  max-inline-size: clamp(4.5rem, 17vw, 10rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deal-header-notice {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 2;
+  inline-size: max-content;
+  max-inline-size: min(15rem, 65vw);
+  padding: var(--space-compact);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 0.75rem;
+}
+
+.deal-header-metadata {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--space-compact);
+  font-size: 0.72rem;
+}
+
+.deal-header-status {
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  padding-inline: var(--space-tight);
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.deal-header-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+@media (min-width: 48rem) {
+  .deal-dashboard {
+    grid-template-areas: 'chart metrics';
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .deal-dashboard .ui-fact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .deal-dashboard .ui-fact-grid dt {
+    font-size: 0.82rem;
+  }
+}
+
+.deal-breakdown {
+  @apply rounded-control border border-border bg-card;
+}
+
+.deal-breakdown-line {
+  @apply flex justify-between border-b border-border last:border-b-0;
+  gap: var(--space-regular);
+  padding: var(--space-compact) var(--space-regular);
+}
+
+.deal-breakdown-line dd {
+  @apply text-right tabular-nums;
 }

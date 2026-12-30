@@ -6,6 +6,7 @@ import { Panel } from '@/components/ui/Panel';
 import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
 import { TextLink } from '@/components/ui/TextLink';
+import { PropertyLink } from '@/features/deals/PropertyLink';
 import type { SearchAlert } from '@/domain/search/saved-search';
 import { formatPercent, formatUsd } from '@/lib/deal-display';
 import { savedSearchLink } from './saved-search-link';
@@ -118,22 +119,20 @@ function AlertCard({
         </Text>
       )}
       <ActionRow>
-        <TextLink
-          to={{
-            pathname: `/properties/${encodeURIComponent(listingId)}`,
-            search: `?strategy=${snapshot.query.strategy}`,
-          }}
-          state={{
+        <PropertyLink
+          id={listingId}
+          strategy={snapshot.query.strategy}
+          detailState={{
             searchScreening: {
               assumptions: snapshot.assumptions,
               scenario: snapshot.scenario,
             },
             fromAlerts: true,
           }}
-          aria-label={`Open listing ${listingAddress}`}
+          label={`Open listing ${listingAddress}`}
         >
           Open listing
-        </TextLink>
+        </PropertyLink>
         <TextLink
           to={savedSearchLink(alert.searchId)}
           aria-label={`Run search ${alert.searchName}`}

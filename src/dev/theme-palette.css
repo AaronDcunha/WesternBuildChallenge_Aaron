@@ -1,0 +1,27 @@
+.theme-palette-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch-target) minmax(5.5rem, 7rem);
+  align-items: center;
+  gap: var(--space-compact);
+  inline-size: min(100%, 22rem);
+}
+
+.theme-palette-picker .ui-form-control,
+.theme-palette-hex .ui-form-control {
+  inline-size: 100%;
+  block-size: var(--touch-target);
+}
+
+.theme-palette-picker .ui-form-control {
+  padding: var(--space-tight);
+  cursor: pointer;
+}
+
+.theme-palette-hex .ui-form-control {
+  font-family: ui-monospace, monospace;
+}
+
+.theme-palette-help {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}

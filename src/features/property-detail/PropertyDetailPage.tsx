@@ -1,19 +1,20 @@
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router';
+import { useState } from 'react';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { Stack } from '@/components/layout/Stack';
 import { FactGrid } from '@/components/ui/FactGrid';
+import { Disclosure } from '@/components/ui/Disclosure';
+import { Modal } from '@/components/ui/Modal';
 import { PageIntro } from '@/components/ui/PageIntro';
-import { Panel } from '@/components/ui/Panel';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
-import { dealSummary, evaluateDeal } from '@/domain/finance/evaluate-deal';
+import { evaluateDeal } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
-import { screeningSettingsSchema } from '@/domain/search/search-criteria';
+import {
+  screeningSettingsSchema,
+  type ScreeningSettings,
+} from '@/domain/search/search-criteria';
 import { StrategySelect } from '@/features/deals/StrategySelect';
 import { readStrategy } from '@/features/deals/strategy-query';
 import { ScreeningControls } from '@/features/assumptions/ScreeningControls';
@@ -21,15 +22,11 @@ import {
   comparisonScenario,
   scenarioLabels,
 } from '@/features/assumptions/scenarios';
-import { ShortlistAction } from '@/features/shortlist/ShortlistAction';
-import {
-  formatMetric,
-  formatMetricChange,
-  formatPercent,
-  listingLocation,
-} from '@/lib/deal-display';
+import { ShortlistFeedback } from '@/features/shortlist/ShortlistFeedback';
 import { DealBreakdown } from './DealBreakdown';
-import { DealSensitivity } from './DealSensitivity';
+import { DealDashboard } from './DealDashboard';
+import { DealHeaderActions, DealHeaderMetadata } from './DealHeaderActions';
+import { DealReview } from './DealReview';
 import { useScreening } from '@/state/screening-context';
 
 const browseContext = z.object({
@@ -47,26 +44,32 @@ const searchContext = z.object({
   fromAlerts: z.boolean().optional(),
 });
 
-/** Resolves direct links, evaluates the chosen strategy, and offers a return to Browse. */
+/** Shares one deal view across the route-backed popup and standalone listing page. */
 export function PropertyDetailPage({
   listings,
   catalogRevision,
+  onClose,
 }: {
   listings: readonly Listing[];
   catalogRevision?: number;
+  onClose?: () => void;
 }) {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const context = browseContext.safeParse(location.state).data;
   const saved = searchContext.safeParse(location.state).data;
   const preferredStrategy = useScreening((state) => state.preferredStrategy);
   const preferStrategy = useScreening((state) => state.preferStrategy);
   const liveAssumptions = useScreening((state) => state.assumptions);
   const liveScenario = useScreening((state) => state.scenario);
-  const assumptions = saved?.searchScreening.assumptions ?? liveAssumptions;
-  const scenario = saved?.searchScreening.scenario ?? liveScenario;
+  const [draftSettings, setDraftSettings] = useState<ScreeningSettings>();
+  const assumptions =
+    saved?.searchScreening.assumptions ??
+    draftSettings?.assumptions ??
+    liveAssumptions;
+  const scenario =
+    saved?.searchScreening.scenario ?? draftSettings?.scenario ?? liveScenario;
   const strategy = readStrategy(params, preferredStrategy);
   const listing = listings.find((item) => item.id === id);
 
@@ -74,27 +77,19 @@ export function PropertyDetailPage({
   const back = saved?.fromAlerts ? (
     <TextLink to="/alerts">Back to alerts</TextLink>
   ) : (
-    <TextLink
-      to={{ pathname: '/', search: backSearch }}
-      onClick={(event) => {
-        if (
-          context &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey
-        ) {
-          event.preventDefault();
-          void navigate(-1);
-        }
-      }}
-    >
+    <TextLink to={{ pathname: '/', search: backSearch }}>
       Back to Browse
     </TextLink>
   );
 
   if (!listing) {
+    if (onClose)
+      return (
+        <Modal variant="sheet" title="Property not found" onDismiss={onClose}>
+          <Text>This listing is unavailable in the current catalog.</Text>
+        </Modal>
+      );
+
     return (
       <Stack>
         <PageIntro
@@ -108,10 +103,15 @@ export function PropertyDetailPage({
 
   const stressScenario = comparisonScenario(scenario);
   const base = evaluateDeal(listing, strategy, assumptions, 'base');
-  const stress = evaluateDeal(listing, strategy, assumptions, stressScenario);
+  const repairs = evaluateDeal(
+    listing,
+    strategy,
+    assumptions,
+    'repairs-plus-20',
+  );
+  const downside = evaluateDeal(listing, strategy, assumptions, 'downside');
+  const stress = stressScenario === 'repairs-plus-20' ? repairs : downside;
   const evaluation = scenario === 'base' ? base : stress;
-  const baseSummary = dealSummary(base);
-  const stressSummary = dealSummary(stress);
   const rank =
     context?.strategy === strategy &&
     context.catalogRevision === catalogRevision &&
@@ -119,116 +119,82 @@ export function PropertyDetailPage({
     context.assumptionsKey === JSON.stringify(assumptions)
       ? context.rank
       : null;
-  const flip = evaluation.strategy === 'flip';
-  const returnLabel = flip ? 'Flip return on cost' : 'Annual net yield on cost';
-  const costLabel = flip
-    ? 'Estimated project cost'
-    : 'Estimated initial investment';
-  const costChange = formatMetricChange(
-    baseSummary.cost,
-    stressSummary.cost,
-    'usd',
-  );
-  const returnChange = formatMetricChange(
-    baseSummary.returnRate,
-    stressSummary.returnRate,
-    'points',
-  );
+  const metadata = <DealHeaderMetadata listing={listing} />;
+  const actions = <DealHeaderActions listing={listing} strategy={strategy} />;
 
-  return (
-    <Stack gap="page">
-      {back}
-      <PageIntro
-        title={listing.address}
-        description={listingLocation(listing) || 'Location unavailable'}
+  const detail = (
+    <Stack gap="roomy">
+      <DealDashboard
+        listing={listing}
+        assumptions={assumptions}
+        active={evaluation}
+        evaluations={[base, repairs, downside]}
       />
-      <ShortlistAction id={listing.id} label={listing.address} />
-
-      {saved ? (
-        <Text>
-          Saved search settings · {strategy === 'flip' ? 'Flip' : 'Hold'} ·{' '}
-          {scenarioLabels[scenario]}
-        </Text>
-      ) : (
-        <>
+      <DealReview listing={listing} base={base} stress={stress} rank={rank} />
+      <Stack gap="compact">
+        {saved ? (
+          <Text size="small" tone="muted">
+            Saved search settings · {strategy === 'flip' ? 'Flip' : 'Hold'} ·{' '}
+            {scenarioLabels[scenario]}
+          </Text>
+        ) : (
           <StrategySelect
             strategy={strategy}
             onChange={(next) => {
               setParams(
                 { strategy: next },
-                {
-                  replace: true,
-                  state: location.state,
-                },
+                { replace: true, state: location.state },
               );
-              preferStrategy(next);
+              if (!onClose) preferStrategy(next);
             }}
           />
-          <ScreeningControls strategy={strategy} />
-        </>
-      )}
-
-      <Panel as="section" aria-labelledby="deal-summary">
-        <SectionHeading id="deal-summary">
-          {scenarioLabels[scenario]} estimate
-        </SectionHeading>
-        {rank !== null && <Text>Rank {rank} in your Browse results</Text>}
-        {listing.status?.label === 'Pending' && (
-          <Text>Pending · outside the recommended ranking.</Text>
         )}
-        <FactGrid
-          variant="summary"
-          items={[
-            {
-              label: `Base ${returnLabel.toLowerCase()}`,
-              value: formatMetric(baseSummary.returnRate, formatPercent),
-            },
-            {
-              label: `${scenarioLabels[stressScenario]} ${returnLabel.toLowerCase()}`,
-              value: formatMetric(stressSummary.returnRate, formatPercent),
-            },
-            {
-              label: `Base ${costLabel.toLowerCase()}`,
-              value: formatMetric(baseSummary.cost),
-            },
-            {
-              label: `${scenarioLabels[stressScenario]} ${costLabel.toLowerCase()}`,
-              value: formatMetric(stressSummary.cost),
-            },
-          ]}
-        />
-        <Text size="small" tone="muted">
-          {flip
-            ? 'Estimated flip profit divided by modeled project cost.'
-            : 'Annual net operating income divided by modeled initial investment.'}
-        </Text>
-        <Text size="small">
-          Change from Base · Cost {costChange} · Return {returnChange}
-        </Text>
-      </Panel>
-
-      <DealBreakdown evaluation={evaluation} assumptions={assumptions} />
-      <DealSensitivity
-        listing={listing}
-        strategy={strategy}
-        assumptions={assumptions}
-      />
-      <PropertyFacts listing={listing} />
-
-      {flip ? (
-        <Text>
-          Before pursuing this deal, verify the resale estimate against
-          comparable sales and confirm the repair scope.
-        </Text>
-      ) : (
-        <Text>
-          {listing.propertyType === 'Duplex'
-            ? 'Verify that the rent estimate covers the entire duplex. '
-            : ''}
-          Confirm expected rent and property operating expenses before pursuing
-          this deal.
-        </Text>
+      </Stack>
+      <Disclosure title="Cost and return breakdown">
+        <DealBreakdown evaluation={evaluation} assumptions={assumptions} />
+      </Disclosure>
+      <Disclosure title="Property facts">
+        <PropertyFacts listing={listing} />
+      </Disclosure>
+      {!saved && (
+        <Disclosure title="Scenario and assumptions">
+          <ScreeningControls
+            strategy={strategy}
+            draft={
+              onClose
+                ? {
+                    settings: { assumptions, scenario },
+                    onChange: setDraftSettings,
+                    description: 'Changes apply to this listing popup.',
+                  }
+                : undefined
+            }
+          />
+        </Disclosure>
       )}
+    </Stack>
+  );
+
+  return onClose ? (
+    <Modal
+      variant="sheet"
+      title={listing.address}
+      metadata={metadata}
+      actions={actions}
+      onDismiss={onClose}
+    >
+      <ShortlistFeedback />
+      {detail}
+    </Modal>
+  ) : (
+    <Stack gap="roomy">
+      <SheetHeader
+        title={listing.address}
+        metadata={metadata}
+        actions={actions}
+      />
+      {detail}
+      {back}
     </Stack>
   );
 }

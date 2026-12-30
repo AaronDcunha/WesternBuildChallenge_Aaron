@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -70,5 +70,45 @@ describe('marketplace routing', () => {
     expect(
       screen.getByRole('heading', { name: 'Theme preview', level: 1 }),
     ).toBeVisible();
+  });
+
+  // Editing a dev palette updates the semantic source temporarily, without leaking changes into the app.
+  it('applies and restores a development palette override', () => {
+    const root = document.documentElement.style;
+    root.setProperty('--palette-slate', '#546a7b');
+    try {
+      const { unmount } = renderRoute('/dev/theme');
+      const picker = screen.getByLabelText('Primary', { exact: true });
+      const hex = screen.getByRole('textbox', { name: 'Primary hex' });
+      const download = screen.getByRole('button', {
+        name: 'Download palette CSS',
+      });
+
+      // The picker and editable hex stay synchronized in both directions.
+      fireEvent.change(picker, {
+        target: { value: '#243e52' },
+      });
+      expect(root.getPropertyValue('--palette-slate')).toBe('#243e52');
+      expect(hex).toHaveValue('#243e52');
+      fireEvent.change(hex, { target: { value: 'AABBCC' } });
+      expect(picker).toHaveValue('#aabbcc');
+      expect(root.getPropertyValue('--palette-slate')).toBe('#aabbcc');
+
+      // A partial or malformed draft only changes the input and blocks export.
+      fireEvent.change(hex, { target: { value: '#12xy' } });
+      expect(hex).toHaveAttribute('aria-invalid', 'true');
+      expect(picker).toHaveValue('#aabbcc');
+      expect(download).toBeDisabled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      expect(hex).toHaveValue('#546a7b');
+      expect(picker).toHaveValue('#546a7b');
+      expect(download).toBeEnabled();
+
+      unmount();
+      expect(root.getPropertyValue('--palette-slate')).toBe('#546a7b');
+    } finally {
+      root.removeProperty('--palette-slate');
+    }
   });
 });

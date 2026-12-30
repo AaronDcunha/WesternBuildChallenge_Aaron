@@ -23,6 +23,14 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  html:has(.ui-modal[data-variant='sheet'][open]) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
   }

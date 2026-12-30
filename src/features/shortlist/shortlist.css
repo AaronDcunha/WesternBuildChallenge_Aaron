@@ -1,11 +1,9 @@
-@layer components {
-  .shortlist-comparison-table {
-    @apply hidden md:table;
-    table-layout: fixed;
-    overflow-wrap: anywhere;
-  }
+.shortlist-comparison-table {
+  @apply hidden md:table;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
 
-  .shortlist-comparison-mobile {
-    @apply md:hidden;
-  }
+.shortlist-comparison-mobile {
+  @apply md:hidden;
 }

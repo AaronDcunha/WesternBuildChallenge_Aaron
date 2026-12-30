@@ -1,17 +1,18 @@
 import { Stack } from '@/components/layout/Stack';
 import { Text } from '@/components/ui/Text';
-import { TextLink } from '@/components/ui/TextLink';
 import type { Scenario, Strategy } from '@/domain/finance/evaluate-deal';
 import type { Listing } from '@/domain/properties/listing';
 import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { listingLocation } from '@/lib/deal-display';
 import { useScreening } from '@/state/screening-context';
+import { PropertyLink } from './PropertyLink';
 
 interface ListingSummaryProps {
   listing: Listing;
   strategy?: Strategy;
   scenario?: Scenario;
   rank?: number | null;
+  showRank?: boolean;
   browseSearch?: string;
   catalogRevision?: number;
   searchScreening?: ScreeningSettings;
@@ -23,6 +24,7 @@ export function ListingSummary({
   strategy = 'flip',
   scenario = 'base',
   rank = null,
+  showRank = true,
   browseSearch,
   catalogRevision,
   searchScreening,
@@ -33,14 +35,11 @@ export function ListingSummary({
 
   return (
     <Stack gap="tight">
-      {rank !== null && <Text size="small">Rank {rank}</Text>}
-      <TextLink
+      <PropertyLink
         emphasis="strong"
-        to={{
-          pathname: `/properties/${encodeURIComponent(listing.id)}`,
-          search: `?strategy=${strategy}`,
-        }}
-        state={
+        id={listing.id}
+        strategy={strategy}
+        detailState={
           browseSearch === undefined
             ? undefined
             : {
@@ -57,16 +56,33 @@ export function ListingSummary({
         }
       >
         {listing.address}
-      </TextLink>
-      {location && (
-        <Text size="small" tone="muted">
-          {location}
-        </Text>
-      )}
-      <Text size="small">
-        {listing.status?.label ?? 'Status unavailable'}
-        {verifyRent && ' · Verify rent basis'}
-      </Text>
+      </PropertyLink>
+      <div className="listing-summary-meta">
+        {showRank && rank !== null && (
+          <span className="listing-rank-badge">
+            <span className="sr-only">Rank {rank}</span>
+            <span aria-hidden="true">#{rank}</span>
+          </span>
+        )}
+        {location && (
+          <Text size="small" tone="muted">
+            {location}
+          </Text>
+        )}
+        <span
+          className="listing-status-badge"
+          data-status={
+            listing.status?.kind === 'known' ? listing.status.label : undefined
+          }
+        >
+          {listing.status?.label ?? 'Status unavailable'}
+        </span>
+        {verifyRent && (
+          <Text size="small" tone="muted">
+            Verify rent basis
+          </Text>
+        )}
+      </div>
     </Stack>
   );
 }

@@ -180,13 +180,26 @@ export function BrowsePage({
   }
 
   return (
-    <Stack gap="page">
+    <Stack gap="roomy">
       <PageIntro
         title={saved?.name ?? 'Browse properties'}
         description={
           saved
             ? `Saved search · ${scenarioLabels[scenario]} scenario. Adjust the criteria and save to update future alerts.`
-            : `Screen the supplied listings using ${scenarioLabels[scenario]} estimates.`
+            : undefined
+        }
+        action={
+          !saved && onSaveSearch ? (
+            <TextButton
+              variant="secondary"
+              onClick={() => {
+                setSaveNotice('');
+                setToSave(normalizeSearch(snapshot));
+              }}
+            >
+              Save search
+            </TextButton>
+          ) : undefined
         }
       />
 
@@ -211,18 +224,7 @@ export function BrowsePage({
             </TextButton>
           )}
         </ActionRow>
-      ) : (
-        onSaveSearch && (
-          <TextButton
-            onClick={() => {
-              setSaveNotice('');
-              setToSave(normalizeSearch(snapshot));
-            }}
-          >
-            Save search
-          </TextButton>
-        )
-      )}
+      ) : null}
       {saveNotice && <Text role="status">{saveNotice}</Text>}
       {saveProblem && (
         <Text role="alert" tone="negative">

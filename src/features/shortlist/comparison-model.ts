@@ -12,6 +12,7 @@ import {
   formatMetricChange,
   formatPercent,
   formatUsd,
+  metricChange,
 } from '@/lib/deal-display';
 
 /** Projects a single set of Base and stress evaluations into aligned table rows and chart series. */
@@ -42,9 +43,11 @@ export function buildComparison(
   const row = (
     label: string,
     display: (deal: (typeof scored)[number]) => string,
+    result?: (deal: (typeof scored)[number]) => number | null,
   ) => ({
     label,
     values: scored.map(display),
+    outcomes: result && scored.map(result),
   });
 
   return {
@@ -67,20 +70,36 @@ export function buildComparison(
       row('Cost change from Base', ({ baseline, stressed }) =>
         formatMetricChange(baseline.cost, stressed.cost, 'usd'),
       ),
-      row(`Base ${returnLabel.toLowerCase()}`, ({ baseline }) =>
-        formatMetric(baseline.returnRate, formatPercent),
+      row(
+        `Base ${returnLabel.toLowerCase()}`,
+        ({ baseline }) => formatMetric(baseline.returnRate, formatPercent),
+        ({ baseline }) => baseline.returnRate.value,
       ),
-      row(`${stressLabel} ${returnLabel.toLowerCase()}`, ({ stressed }) =>
-        formatMetric(stressed.returnRate, formatPercent),
+      row(
+        `${stressLabel} ${returnLabel.toLowerCase()}`,
+        ({ stressed }) => formatMetric(stressed.returnRate, formatPercent),
+        ({ stressed }) => stressed.returnRate.value,
       ),
-      row('Return change from Base', ({ baseline, stressed }) =>
-        formatMetricChange(baseline.returnRate, stressed.returnRate, 'points'),
+      row(
+        'Return change from Base',
+        ({ baseline, stressed }) =>
+          formatMetricChange(
+            baseline.returnRate,
+            stressed.returnRate,
+            'points',
+          ),
+        ({ baseline, stressed }) =>
+          metricChange(baseline.returnRate, stressed.returnRate),
       ),
-      row(`Base ${incomeLabel}`, ({ baseline }) =>
-        formatMetric(baseline.income),
+      row(
+        `Base ${incomeLabel}`,
+        ({ baseline }) => formatMetric(baseline.income),
+        ({ baseline }) => baseline.income.value,
       ),
-      row(`${stressLabel} ${incomeLabel}`, ({ stressed }) =>
-        formatMetric(stressed.income),
+      row(
+        `${stressLabel} ${incomeLabel}`,
+        ({ stressed }) => formatMetric(stressed.income),
+        ({ stressed }) => stressed.income.value,
       ),
       row('Asking price', ({ base }) => formatMetric(base.purchasePriceUsd)),
       row('Base repairs', ({ base }) => formatMetric(base.initialRepairsUsd)),

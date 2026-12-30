@@ -1,77 +1,212 @@
-@layer components {
-  .browse-filter-grid {
-    display: grid;
-    align-items: start;
-    gap: var(--space-regular);
-    @apply lg:grid-cols-3;
-  }
+.browse-quick-filter {
+  display: grid;
+  gap: var(--space-compact);
+  align-items: center;
+  @apply sm:grid-cols-[minmax(0,1fr)_auto];
+}
 
-  .browse-facet {
-    @apply rounded-control border border-border;
-    padding: var(--space-compact);
-  }
+.listing-summary-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-tight) var(--space-compact);
+}
 
-  .browse-facet > summary {
-    cursor: pointer;
-  }
+.listing-rank-badge,
+.listing-status-badge {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
 
-  .browse-facet-options {
-    display: grid;
-    gap: var(--space-tight);
-    margin-block-start: var(--space-compact);
-  }
+.listing-rank-badge,
+.listing-status-badge[data-status='New'] {
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--foreground);
+  padding-inline: var(--space-compact);
+  font-weight: 600;
+}
 
-  .browse-results-toolbar {
-    @apply flex flex-wrap items-center justify-between;
-    gap: var(--space-regular);
-  }
+.listing-rank-badge {
+  font-variant-numeric: tabular-nums;
+}
 
-  .browse-table-frame {
-    @apply hidden overflow-x-auto md:block;
-  }
+.browse-filter-grid {
+  display: grid;
+  align-items: start;
+  gap: var(--space-regular);
+  @apply sm:grid-cols-2;
+}
 
-  .browse-table {
-    @apply w-full border-collapse text-left text-sm;
-  }
+.browse-facet {
+  @apply rounded-control border border-border;
+  padding: var(--space-compact);
+}
 
-  .browse-table thead {
-    @apply bg-card;
-  }
+.browse-facet > summary {
+  cursor: pointer;
+}
 
-  .browse-table tbody tr {
-    @apply border-t border-border;
-  }
+.browse-facet-options {
+  display: grid;
+  gap: var(--space-tight);
+  margin-block-start: var(--space-compact);
+}
 
-  .browse-table th,
-  .browse-table td {
-    padding: var(--space-compact);
-  }
+.browse-results-toolbar {
+  @apply flex flex-wrap items-center justify-between;
+  gap: var(--space-regular);
+}
 
-  .browse-table .ui-text-button {
-    text-align: start;
-  }
+.browse-results-toolbar .ui-form-field {
+  max-inline-size: 63%;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
 
-  .browse-table tbody th {
-    font-weight: normal;
-  }
+.browse-results-toolbar .ui-form-control {
+  inline-size: 100%;
+}
 
-  .browse-table td,
-  .browse-card-fields dd {
-    font-variant-numeric: tabular-nums;
-  }
+.browse-table-frame {
+  @apply hidden overflow-x-auto md:block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
 
-  .browse-cards {
-    @apply grid md:hidden;
-    gap: var(--space-compact);
-  }
+.browse-table {
+  @apply w-full border-collapse text-left text-sm;
+}
 
-  .browse-card-fields {
-    @apply grid text-sm;
-    gap: var(--space-tight);
-  }
+.browse-table thead {
+  background: color-mix(in srgb, var(--accent) 60%, var(--card));
+  color: var(--muted-foreground);
+}
 
-  .browse-card-fields > div {
-    @apply flex justify-between;
-    gap: var(--space-compact);
-  }
+.browse-table tbody tr {
+  @apply border-t border-border;
+}
+
+.browse-table th,
+.browse-table td {
+  padding: var(--space-compact) var(--space-regular);
+}
+
+.browse-table thead .browse-metric-column,
+.browse-table tbody td {
+  text-align: end;
+}
+
+.browse-table .browse-rank-column {
+  inline-size: 1%;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.browse-table thead .ui-text-button {
+  justify-content: flex-end;
+  text-align: end;
+  text-decoration: none;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.browse-table th[aria-sort] .ui-text-button,
+.browse-sort-direction {
+  color: var(--foreground);
+}
+
+.browse-table tbody tr:hover,
+.browse-table tbody tr:focus-within {
+  background: color-mix(in srgb, var(--accent) 45%, var(--card));
+}
+
+.browse-table .browse-save-cell {
+  width: 1%;
+  padding-inline: var(--space-compact);
+}
+
+.browse-table tbody .ui-text-link {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.browse-table tbody .ui-text-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.browse-table tbody th {
+  font-weight: normal;
+}
+
+.browse-table td,
+.browse-card-fields dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.browse-table td {
+  white-space: nowrap;
+}
+
+.browse-cards {
+  @apply grid md:hidden;
+  gap: var(--space-compact);
+}
+
+.browse-cards > li {
+  box-shadow: var(--card-shadow);
+}
+
+.browse-table tbody tr,
+.browse-cards > li {
+  position: relative;
+}
+
+/* The real listing link covers the row or card. The bookmark stays above its hit area. */
+.browse-table tbody .ui-text-link::after,
+.browse-cards .ui-text-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.browse-save-cell [data-bookmark],
+.browse-card-header [data-bookmark] {
+  position: relative;
+  z-index: 1;
+}
+
+.browse-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-compact);
+}
+
+.browse-cards .ui-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+}
+
+.browse-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-compact);
+}
+
+.browse-card-fields > div {
+  background: var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-compact);
+  overflow-wrap: anywhere;
+}
+
+.browse-card-fields dt {
+  @apply text-sm text-muted-foreground;
+}
+
+.browse-card-fields dd {
+  @apply font-semibold;
 }

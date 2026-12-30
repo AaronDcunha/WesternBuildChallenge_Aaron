@@ -20,6 +20,7 @@ export function ScreeningControls({
   draft?: {
     settings: ScreeningSettings;
     onChange: (settings: ScreeningSettings) => void;
+    description?: string;
   };
 }) {
   const descriptionId = useId();
@@ -94,7 +95,8 @@ export function ScreeningControls({
           assumptions={assumptions}
           description={
             draft
-              ? 'These assumptions apply to this search draft. Save the search changes to use them for future alerts.'
+              ? (draft.description ??
+                'These assumptions apply to this search draft. Save the search changes to use them for future alerts.')
               : undefined
           }
           onDismiss={() => setEditing(false)}

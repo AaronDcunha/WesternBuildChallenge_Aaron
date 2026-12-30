@@ -5,6 +5,7 @@ import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
 import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { ListingSummary } from '@/features/deals/ListingSummary';
+import { OutcomeValue } from '@/features/deals/OutcomeValue';
 import { ShortlistAction } from '@/features/shortlist/ShortlistAction';
 import type { BrowseColumn, BrowseQuery, BrowseSort } from './browse-query';
 import { getBrowseFields, type BrowseRow } from './browse-table';
@@ -25,41 +26,52 @@ type ListingResultsProps = Pick<
   'rows' | 'fields' | 'browseSearch' | 'catalogRevision' | 'searchScreening'
 >;
 
-function displayValue(
-  field: ListingResultsProps['fields'][number],
-  row: BrowseRow,
-) {
+/** Formats the shared cell value and uses gain/loss colors only for financial outcomes. */
+function BrowseValue({
+  field,
+  row,
+}: {
+  field: ListingResultsProps['fields'][number];
+  row: BrowseRow;
+}) {
   const value = field.select(row);
-  return value === null ? 'Unavailable' : field.format(value);
+  if (value === null) return 'Unavailable';
+
+  const text = field.format(value);
+  return field.id === 'income' || field.id === 'return' ? (
+    <OutcomeValue value={value}>{text}</OutcomeValue>
+  ) : (
+    text
+  );
 }
 
-/** Composes listing identity and its save action for either Browse layout. */
+/** Shares listing identity and route context between the desktop rows and mobile cards. */
 function BrowseListing({
   row,
   browseSearch,
   catalogRevision,
   searchScreening,
+  showRank = true,
 }: {
   row: BrowseRow;
   browseSearch: string;
   catalogRevision?: number;
   searchScreening?: ScreeningSettings;
+  showRank?: boolean;
 }) {
   const { listing, evaluation, rank } = row;
 
   return (
-    <Stack gap="compact">
-      <ListingSummary
-        listing={listing}
-        strategy={evaluation.strategy}
-        scenario={evaluation.scenario}
-        rank={rank}
-        browseSearch={browseSearch}
-        catalogRevision={catalogRevision}
-        searchScreening={searchScreening}
-      />
-      <ShortlistAction id={listing.id} label={listing.address} />
-    </Stack>
+    <ListingSummary
+      listing={listing}
+      strategy={evaluation.strategy}
+      scenario={evaluation.scenario}
+      rank={rank}
+      showRank={showRank}
+      browseSearch={browseSearch}
+      catalogRevision={catalogRevision}
+      searchScreening={searchScreening}
+    />
   );
 }
 
@@ -92,12 +104,19 @@ function DesktopResults({
   sort: BrowseSort | null;
   onSort: BrowseResultsProps['onSort'];
 }) {
+  const showRankColumn = !sort && rows.some(({ rank }) => rank !== null);
+
   return (
     <div className="browse-table-frame">
       <table className="browse-table">
         <caption className="sr-only">Matching properties</caption>
         <thead>
           <tr>
+            {showRankColumn && (
+              <th className="browse-rank-column" scope="col">
+                Rank
+              </th>
+            )}
             <th scope="col">Listing</th>
             {fields.map(({ id, label }) => {
               const direction =
@@ -110,29 +129,64 @@ function DesktopResults({
                     : undefined;
 
               return (
-                <th key={id} scope="col" aria-sort={ariaSort}>
+                <th
+                  key={id}
+                  className="browse-metric-column"
+                  scope="col"
+                  aria-sort={ariaSort}
+                >
                   <TextButton onClick={() => onSort(nextColumnSort(id, sort))}>
                     {label}
+                    {direction && (
+                      <span
+                        className="browse-sort-direction"
+                        aria-hidden="true"
+                      >
+                        {direction === 'asc' ? '↑' : '↓'}
+                      </span>
+                    )}
                   </TextButton>
                 </th>
               );
             })}
+            <th scope="col">
+              <span className="sr-only">Shortlist</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.listing.id}>
+              {showRankColumn && (
+                <td className="browse-rank-column">
+                  {row.rank === null ? (
+                    <span aria-label="Unranked">—</span>
+                  ) : (
+                    row.rank
+                  )}
+                </td>
+              )}
               <th scope="row">
                 <BrowseListing
                   row={row}
                   browseSearch={browseSearch}
                   catalogRevision={catalogRevision}
                   searchScreening={searchScreening}
+                  showRank={false}
                 />
               </th>
               {fields.map((field) => (
-                <td key={field.id}>{displayValue(field, row)}</td>
+                <td key={field.id}>
+                  <BrowseValue field={field} row={row} />
+                </td>
               ))}
+              <td className="browse-save-cell">
+                <ShortlistAction
+                  id={row.listing.id}
+                  label={row.listing.address}
+                  iconOnly
+                />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -153,17 +207,26 @@ function MobileResults({
     <ul aria-label="Matching properties" className="browse-cards">
       {rows.map((row) => (
         <Panel as="li" key={row.listing.id} density="compact">
-          <BrowseListing
-            row={row}
-            browseSearch={browseSearch}
-            catalogRevision={catalogRevision}
-            searchScreening={searchScreening}
-          />
+          <div className="browse-card-header">
+            <BrowseListing
+              row={row}
+              browseSearch={browseSearch}
+              catalogRevision={catalogRevision}
+              searchScreening={searchScreening}
+            />
+            <ShortlistAction
+              id={row.listing.id}
+              label={row.listing.address}
+              iconOnly
+            />
+          </div>
           <dl className="browse-card-fields">
             {fields.map((field) => (
               <div key={field.id}>
                 <dt>{field.label}</dt>
-                <dd>{displayValue(field, row)}</dd>
+                <dd>
+                  <BrowseValue field={field} row={row} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -201,8 +264,8 @@ export function BrowseResults({
     : 'recommended';
   const rankingText =
     query.strategy === 'flip'
-      ? 'Active and New deals ranked by flip return on modeled cost.'
-      : 'Active and New deals ranked by annual net rental yield on cost.';
+      ? 'Ranked by flip return on cost.'
+      : 'Ranked by annual net rental yield on cost.';
 
   return (
     <Stack as="section" aria-labelledby="browse-results">

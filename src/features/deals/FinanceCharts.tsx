@@ -14,6 +14,13 @@ import {
 import { formatUsd } from '@/lib/deal-display';
 
 const initialDimension = { width: 320, height: 240 };
+const decisionTick = { fontSize: 12, fill: 'var(--muted-foreground)' };
+const tooltipSurface = {
+  background: 'var(--card)',
+  border: '1px solid var(--border)',
+  borderRadius: 'var(--radius)',
+  color: 'var(--foreground)',
+};
 const compactUsd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -55,17 +62,23 @@ export function SensitivityChart({
         initialDimension={initialDimension}
       >
         <LineChart data={points}>
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--border)"
+            strokeDasharray="3 4"
+          />
           <XAxis
             type="number"
             dataKey="valueUsd"
             domain={['dataMin', 'dataMax']}
+            tick={decisionTick}
             tickFormatter={(value: number) => compactUsd.format(value)}
             minTickGap={24}
           />
           <YAxis
-            width={64}
+            width={56}
             domain={includeZero}
+            tick={decisionTick}
             tickFormatter={
               format === formatUsd
                 ? (value: number) => compactUsd.format(value)
@@ -73,6 +86,7 @@ export function SensitivityChart({
             }
           />
           <Tooltip
+            contentStyle={tooltipSurface}
             labelFormatter={(value) =>
               `${inputLabel}: ${formatUsd(Number(value))}`
             }
@@ -100,6 +114,62 @@ export function SensitivityChart({
             isAnimationActive={false}
           />
         </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Compares one metric across the same three evaluated scenarios on a zero-based bar scale. */
+export function ScenarioChart({
+  data,
+  metric,
+  format,
+}: {
+  data: readonly { label: string; value: number | null }[];
+  metric: string;
+  format: (value: number) => string;
+}) {
+  return (
+    <div
+      className="finance-chart"
+      role="group"
+      aria-label="Scenario comparison chart"
+    >
+      <ResponsiveContainer
+        width="100%"
+        height="100%"
+        initialDimension={initialDimension}
+      >
+        <BarChart data={data}>
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--border)"
+            strokeDasharray="3 4"
+          />
+          <XAxis dataKey="label" tick={decisionTick} tickLine={false} />
+          <YAxis
+            width={56}
+            domain={includeZero}
+            tick={decisionTick}
+            tickFormatter={
+              format === formatUsd
+                ? (value: number) => compactUsd.format(value)
+                : format
+            }
+          />
+          <Tooltip
+            contentStyle={tooltipSurface}
+            formatter={(value) => format(Number(value))}
+          />
+          <ReferenceLine y={0} stroke="var(--chart-guide)" />
+          <Bar
+            dataKey="value"
+            name={metric}
+            fill="var(--chart-base)"
+            radius={[3, 3, 0, 0]}
+            isAnimationActive={false}
+          />
+        </BarChart>
       </ResponsiveContainer>
     </div>
   );

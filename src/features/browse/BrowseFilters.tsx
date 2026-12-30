@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import { Stack } from '@/components/layout/Stack';
+import { ActionRow } from '@/components/layout/ActionRow';
+import { Modal } from '@/components/ui/Modal';
 import {
   ChoiceLabel,
   FormField,
@@ -143,6 +145,7 @@ export function BrowseFilters({
   onReset,
   onChangeSettings,
 }: BrowseFiltersProps) {
+  const [showFilters, setShowFilters] = useState(false);
   const closing = formatPercent(assumptions.buyerClosingRate * 100);
   const carrying = formatUsd(assumptions.monthlyCarryingCostUsd);
   const months = assumptions.flipDurationMonths;
@@ -153,7 +156,6 @@ export function BrowseFilters({
       : `listing repairs × ${repairMultiplier}`;
   const costHint = `Asking price + ${closing} buyer closing costs + ${repairs}${query.strategy === 'flip' ? ` + ${carrying}/month for ${months} months` : ''}. ${scenarioLabels[scenario]} scenario.`;
   const applied = [
-    query.search.trim() && `Search: ${query.search.trim()}`,
     query.cities.length > 0 && `Cities: ${query.cities.join(', ')}`,
     query.propertyTypes.length > 0 &&
       `Types: ${query.propertyTypes.join(', ')}`,
@@ -163,107 +165,133 @@ export function BrowseFilters({
       `Return at least ${formatPercent(query.minReturn)}`,
     query.status === 'pending' && 'Pending only',
     query.status === 'all' && 'All statuses',
+    scenario !== 'base' && scenarioLabels[scenario],
   ].filter(Boolean);
 
   return (
-    <Panel as="section" aria-label="Browse filters" gap="roomy">
-      <StrategySelect
-        strategy={query.strategy}
-        onChange={(strategy) =>
-          onChange({
-            strategy,
-            ...(strategy === 'flip' && query.sort?.column === 'rent'
-              ? { sort: null }
-              : {}),
-          })
-        }
-      />
-      <ScreeningControls
-        strategy={query.strategy}
-        draft={
-          onChangeSettings
-            ? {
-                settings: { assumptions, scenario },
-                onChange: onChangeSettings,
-              }
-            : undefined
-        }
-      />
-
-      <div className="browse-filter-grid">
-        <FormField label="Search properties">
-          <FormInput
-            type="search"
-            value={query.search}
-            onChange={(event) => onChange({ search: event.target.value })}
-            placeholder="Address, city, state or ZIP"
+    <Panel
+      as="section"
+      aria-label="Browse filters"
+      gap="compact"
+      density="compact"
+    >
+      <div className="browse-quick-filter">
+        <FormInput
+          type="search"
+          aria-label="Search properties"
+          value={query.search}
+          onChange={(event) => onChange({ search: event.target.value })}
+          placeholder="Search address, city or ZIP"
+        />
+        <ActionRow>
+          <StrategySelect
+            compact
+            strategy={query.strategy}
+            onChange={(strategy) =>
+              onChange({
+                strategy,
+                ...(strategy === 'flip' && query.sort?.column === 'rent'
+                  ? { sort: null }
+                  : {}),
+              })
+            }
           />
-        </FormField>
-
-        <NumericFilter
-          field="maxModeledCost"
-          label="Max estimated cost"
-          value={query.maxModeledCost}
-          onChange={(maxModeledCost) => onChange({ maxModeledCost })}
-          hint={costHint}
-        />
-
-        <FormField label="Listing status">
-          <FormSelect
-            value={query.status}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (
-                value === 'eligible' ||
-                value === 'all' ||
-                value === 'pending'
-              )
-                onChange({ status: value });
-            }}
+          <TextButton
+            variant="secondary"
+            aria-label="Filters"
+            aria-haspopup="dialog"
+            onClick={() => setShowFilters(true)}
           >
-            <option value="eligible">Active and New</option>
-            <option value="all">
-              All statuses (including {pendingCount} Pending)
-            </option>
-            <option value="pending">Pending only ({pendingCount})</option>
-          </FormSelect>
-        </FormField>
+            Filters
+            {applied.length > 0 && (
+              <span aria-hidden="true"> ({applied.length})</span>
+            )}
+          </TextButton>
+        </ActionRow>
       </div>
+      {applied.length > 0 && (
+        <Text size="small" tone="muted">
+          {applied.join(' · ')}
+        </Text>
+      )}
+      {showFilters && (
+        <Modal title="Listing filters" onDismiss={() => setShowFilters(false)}>
+          <ScreeningControls
+            strategy={query.strategy}
+            draft={
+              onChangeSettings
+                ? {
+                    settings: { assumptions, scenario },
+                    onChange: onChangeSettings,
+                  }
+                : undefined
+            }
+          />
 
-      <div className="browse-filter-grid">
-        <FacetFilter
-          label="Cities"
-          options={facets.cities}
-          selected={query.cities}
-          onChange={(cities) => onChange({ cities })}
-        />
-        <FacetFilter
-          label="Property types"
-          options={facets.propertyTypes}
-          selected={query.propertyTypes}
-          onChange={(propertyTypes) => onChange({ propertyTypes })}
-        />
-        <NumericFilter
-          field="minReturn"
-          label="Minimum return (%)"
-          value={query.minReturn}
-          onChange={(minReturn) => onChange({ minReturn })}
-          hint={
-            query.strategy === 'flip'
-              ? 'Flip return on modeled cost.'
-              : 'Annual net rental yield on cost.'
-          }
-        />
-      </div>
+          <div className="browse-filter-grid">
+            <NumericFilter
+              field="maxModeledCost"
+              label="Max estimated cost"
+              value={query.maxModeledCost}
+              onChange={(maxModeledCost) => onChange({ maxModeledCost })}
+              hint={costHint}
+            />
 
-      <Stack gap="tight">
-        {applied.length > 0 && (
-          <Text size="small" tone="muted">
-            Applied filters: {applied.join(' · ')}
-          </Text>
-        )}
-        <TextButton onClick={onReset}>Clear filters</TextButton>
-      </Stack>
+            <FormField label="Listing status">
+              <FormSelect
+                value={query.status}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (
+                    value === 'eligible' ||
+                    value === 'all' ||
+                    value === 'pending'
+                  )
+                    onChange({ status: value });
+                }}
+              >
+                <option value="eligible">Active and New</option>
+                <option value="all">
+                  All statuses (including {pendingCount} Pending)
+                </option>
+                <option value="pending">Pending only ({pendingCount})</option>
+              </FormSelect>
+            </FormField>
+          </div>
+
+          <div className="browse-filter-grid">
+            <FacetFilter
+              label="Cities"
+              options={facets.cities}
+              selected={query.cities}
+              onChange={(cities) => onChange({ cities })}
+            />
+            <FacetFilter
+              label="Property types"
+              options={facets.propertyTypes}
+              selected={query.propertyTypes}
+              onChange={(propertyTypes) => onChange({ propertyTypes })}
+            />
+            <NumericFilter
+              field="minReturn"
+              label="Minimum return (%)"
+              value={query.minReturn}
+              onChange={(minReturn) => onChange({ minReturn })}
+              hint={
+                query.strategy === 'flip'
+                  ? 'Flip return on modeled cost.'
+                  : 'Annual net rental yield on cost.'
+              }
+            />
+          </div>
+          <ActionRow>
+            <TextButton variant="primary" onClick={() => setShowFilters(false)}>
+              Done
+            </TextButton>
+            <TextButton onClick={onReset}>Clear filters</TextButton>
+          </ActionRow>
+        </Modal>
+      )}
     </Panel>
   );
 }

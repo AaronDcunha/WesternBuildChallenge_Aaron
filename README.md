@@ -64,7 +64,11 @@ Use `npm run test:watch` for focused work and `npm run format` to format project
 
 ## Project status
 
-Browse and Deal Detail use the catalog in the current browser. Switch between Flip and Hold, search by location or address, and filter by Max estimated cost or minimum return. The active scenario and assumptions drive the rankings, filters, and Deal Detail breakdown. Links carry Browse criteria or a listing ID in the URL fragment. The recipient sees results against their own browser catalog and assumptions.
+Browse and Deal Detail use the catalog in the current browser. Browse uses cards on phones and a sortable table on wider screens. Search by location or address, set a maximum estimated cost, or open **More filters** for city, property type, and minimum return.
+
+Browse keeps search and investment strategy in view. Open Filters to set the cost cap, status, location, property type, return, or assumptions. Recommended order shows rank in a desktop column or a mobile badge. Profit, net operating income, and returns use green for positive values and red for negative values. Click a row or tap a card to open the property. The bookmark icon saves or removes it directly from Browse.
+
+Selecting a listing opens a detail popup over the current screen. The header shows asking price, status, and bookmark and copy-link actions. The dashboard pairs key figures with valuation sensitivity for resale, rent, or repairs and a Base, Repairs +20%, or Downside comparison. Both charts model the supplied snapshot. Historical prices are unavailable. Check exact values under the chart and open the breakdown, property facts, or assumptions below the dashboard. Use the X, tap outside the popup, press Escape, or go Back to return to the same results and scroll position. A copied listing link opens a standalone detail page using the recipient’s browser catalog. Strategy and assumption changes inside a popup apply to that popup.
 
 Use **Save to shortlist** on Browse or Deal Detail. The shortlist persists for its catalog in the same browser profile and site origin. Pending properties stay saved and missing properties remain removable. An edit preserves the listing ID, so saved properties and open comparisons pick up the saved figures, including in other tabs of the same browser profile.
 
@@ -88,4 +92,4 @@ Flip return on cost is net sale proceeds after selling costs minus project cost,
 
 See the [delivery roadmap](ROADMAP.md) for dependencies and test gates, and the [implementation plan](PLAN.md) for formulas, assumptions, limitations, and release scope.
 
-The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries.
+The original brief and the two synthetic datasets are preserved in the repository. See the [dataset audit](DATA_REPORT.md) and [architecture](ARCHITECTURE.md) for the foundation and planned boundaries. In the development theme preview, use a color picker or enter a six-digit hex value to edit the palette live. Download the palette as CSS to apply it to the shared stylesheet.
