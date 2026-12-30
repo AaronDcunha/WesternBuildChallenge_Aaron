@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import { ActionRow } from '@/components/layout/ActionRow';
 import { Stack } from '@/components/layout/Stack';
 import { FormField, FormSelect } from '@/components/ui/FormControl';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeading, Text } from '@/components/ui/Text';
 import { TextButton } from '@/components/ui/TextButton';
+import { browseConfig } from '@/domain/marketplace-config';
 import type { ScreeningSettings } from '@/domain/search/search-criteria';
 import { ListingSummary } from '@/features/deals/ListingSummary';
 import { OutcomeValue } from '@/features/deals/OutcomeValue';
@@ -247,6 +250,16 @@ export function BrowseResults({
   missingCostCount,
   onSort,
 }: BrowseResultsProps) {
+  const [selection, setSelection] = useState({ browseSearch, page: 1 });
+  const { pageSize } = browseConfig;
+  const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+  const page =
+    selection.browseSearch === browseSearch
+      ? Math.min(selection.page, lastPage)
+      : 1;
+  const start = (page - 1) * pageSize;
+  const visibleRows = rows.slice(start, start + pageSize);
+
   const sortOptions = fields.flatMap(({ id, label }) => [
     {
       value: `${id}:asc`,
@@ -319,7 +332,7 @@ export function BrowseResults({
       ) : (
         <>
           <DesktopResults
-            rows={rows}
+            rows={visibleRows}
             fields={fields}
             browseSearch={browseSearch}
             catalogRevision={catalogRevision}
@@ -328,7 +341,7 @@ export function BrowseResults({
             onSort={onSort}
           />
           <MobileResults
-            rows={rows}
+            rows={visibleRows}
             fields={fields}
             browseSearch={browseSearch}
             catalogRevision={catalogRevision}
@@ -336,6 +349,30 @@ export function BrowseResults({
           />
         </>
       )}
+      <nav aria-label="Listing pages">
+        <ActionRow>
+          <TextButton
+            variant="secondary"
+            disabled={page === 1}
+            onClick={() => setSelection({ browseSearch, page: page - 1 })}
+          >
+            Previous
+          </TextButton>
+          <Text size="small" aria-live="polite">
+            {rows.length === 0
+              ? '0 results'
+              : `${start + 1}–${start + visibleRows.length} of ${rows.length}`}{' '}
+            · Page {page} of {lastPage}
+          </Text>
+          <TextButton
+            variant="secondary"
+            disabled={page === lastPage}
+            onClick={() => setSelection({ browseSearch, page: page + 1 })}
+          >
+            Next
+          </TextButton>
+        </ActionRow>
+      </nav>
     </Stack>
   );
 }

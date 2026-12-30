@@ -7,6 +7,8 @@ export const catalogConfig = {
 
 export const shortlistConfig = { minCompared: 2, maxCompared: 3 } as const;
 
+export const browseConfig = { pageSize: 25 } as const;
+
 /** Screening settings. Rates are decimal fractions, and amounts are in USD. */
 export const financeConfig = {
   assumptionLimits: {

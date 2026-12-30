@@ -50,6 +50,8 @@ it('shows the expected catalog leaders for both strategies', async () => {
 
   expect(resultNames()[0]).toBe('1238 Ash Dr');
   expect(screen.getByText('25 listings')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
 
   await user.click(screen.getByRole('radio', { name: 'Hold' }));
 
@@ -206,7 +208,17 @@ it('lets Maya view Pending deals without promoting them in Recommended order', a
   );
 
   expect(screen.getByText('30 listings')).toBeVisible();
-  expect(resultNames().indexOf('4166 Pine Ave')).toBeGreaterThan(24);
+  expect(resultNames()).toHaveLength(25);
+  expect(resultNames()).not.toContain('4166 Pine Ave');
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  expect(resultNames()).toHaveLength(5);
+  expect(resultNames()).toContain('4166 Pine Ave');
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(resultNames()).toHaveLength(25);
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  await user.click(screen.getByRole('button', { name: 'Filters' }));
 
   await user.selectOptions(
     screen.getByRole('combobox', { name: 'Listing status' }),
@@ -214,6 +226,8 @@ it('lets Maya view Pending deals without promoting them in Recommended order', a
   );
 
   expect(screen.getByText('5 listings')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   const row = tableRows().find((item) =>
     item.textContent?.includes('4166 Pine Ave'),
   )!;

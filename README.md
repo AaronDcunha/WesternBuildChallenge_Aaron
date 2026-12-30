@@ -65,7 +65,7 @@ Use `npm run test:watch` for focused work and `npm run format` to format project
 ## General workflow
 
 1. **Load a batch.** Explore the 30 sample listings or import a JSON or CSV file in **My catalog**.
-2. **Screen in Browse.** Choose **Flip** or **Hold**, review the assumptions, and narrow the list by search, estimated cost, location, property type, status, or minimum return. Start with **Recommended** or sort by a specific figure.
+2. **Screen in Browse.** Choose **Flip** or **Hold**, review the assumptions, and narrow the list by search, estimated cost, location, property type, status, or minimum return. Start with **Recommended** or sort by a specific figure. Browse shows up to 25 matches per page.
 3. **Inspect a deal.** Click a row or tap a card to open the property. Check the price, cost, return, and sensitivity chart. Switch to **Scenarios** to compare Base, Repairs +20%, and Combined Downside. The exact-value tables and cost breakdown show what drives each estimate. Close the popup to return to the same results and scroll position.
 4. **Save and compare.** Bookmark leads from Browse or the property popup. In **Shortlist**, select two or three properties and compare costs, returns, and risk flags under the same assumptions. Use the comparison to decide which leads warrant further investigation and which inputs to verify.
 5. **Keep a search.** Save criteria you expect to reuse and enable alerts for listings that newly match after a local catalog change.
