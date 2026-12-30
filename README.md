@@ -13,6 +13,36 @@ npm run dev
 
 Open the local URL printed by Vite. The development-only theme preview is at `/#/dev/theme`. Shared theme values are in [theme.css](src/styles/theme.css).
 
+The 30 included synthetic listings are available as a sample. For real work, open **My catalog** at `/#/catalog`.
+
+### Private catalog
+
+1. Choose a JSON array or CSV file up to 5 MB. New listings need an `id` and `address`. A JSON update can supply only the existing `id` and the fields to change. Use the [sample JSON](data/properties.json) or [sample CSV](data/properties.csv) for the supported fields.
+2. Choose **Add to catalog** to keep the current catalog and shortlist. For matching IDs, choose **Skip existing listings** or **Update existing listings**. Updates apply valid supplied values and preserve omitted, blank, or invalid fields. Listings with different IDs stay separate even at the same address. The preview shows additions, updates, and skipped matches. Choose **Replace catalog** to start from the selected file and start a new shortlist. Download the previous catalog first if you want to keep a copy.
+3. Choose **Add listing** or search for a property to edit. Preview the draft, then select **Save listing**. Street address is required. Leave optional values blank when they are unavailable.
+
+With **Add to catalog** and **Update existing listings**, this file updates the repair estimate for `P023` if it exists and adds `MY-031` if that ID is new:
+
+```json
+[
+  { "id": "P023", "repair_estimate": 22000 },
+  { "id": "MY-031", "address": "31 Example Lane", "status": "New" }
+]
+```
+
+Equivalent rows with the same ID are counted once. Conflicting rows with the same ID in a single file are skipped. The preview subtitle totals file skips and matching catalog IDs skipped under the selected mode. The breakdown shows matching IDs separately. If another tab changes the catalog while the preview is open, select the file again to review it against the latest version.
+
+The browser reads the file and keeps the working catalog in IndexedDB for this site and browser profile. Edits apply to the browser copy. Use **Download catalog as JSON** to back it up or transfer it to another profile. The download contains listing fields and IDs. Shortlist and screening preferences are stored separately. Clearing site data clears the workspace. Imported files and edits are never sent to the host by the app, and there is no account to set up.
+
+Build and preview the static site:
+
+```sh
+npm run build
+npm run preview
+```
+
+For public hosting, deploy only the `dist/` output over HTTPS. The host serves the application and the bundled synthetic sample. Each browser creates its own workspace. See the [hosting decision](DECISIONS.md).
+
 ## Checks
 
 ```sh
@@ -23,7 +53,7 @@ npm test
 npm run build
 ```
 
-Install Playwright Chromium once before running the desktop and mobile browser smoke tests. The test command builds and previews the production app automatically.
+Install Playwright Chromium once before running the desktop and mobile browser tests. The test command builds the app and serves its static production output. Tests use isolated browser profiles and synthetic import files.
 
 ```sh
 npx playwright install chromium
@@ -34,9 +64,9 @@ Use `npm run test:watch` for focused work and `npm run format` to format project
 
 ## Project status
 
-Browse and Deal Detail use all 30 listings in the bundled synthetic catalog. Switch between Flip and Hold, search by location or address, and filter by Max estimated cost or minimum return. The active scenario and assumptions drive the rankings, filters, and Deal Detail breakdown. Browse links carry the applied search, filters, sort, and strategy. A shared link uses the recipient’s assumptions.
+Browse and Deal Detail use the catalog in the current browser. Switch between Flip and Hold, search by location or address, and filter by Max estimated cost or minimum return. The active scenario and assumptions drive the rankings, filters, and Deal Detail breakdown. Links carry Browse criteria or a listing ID in the URL fragment. The recipient sees results against their own browser catalog and assumptions.
 
-Use **Save to shortlist** on Browse or Deal Detail. The Shortlist shows the most recently saved property first and the navigation displays the saved count. The shortlist persists in the same browser profile and site origin. Pending properties stay saved and missing properties remain removable. If storage is unavailable, a notice explains that recent changes may be limited to the current tab.
+Use **Save to shortlist** on Browse or Deal Detail. The shortlist persists for its catalog in the same browser profile and site origin. Pending properties stay saved and missing properties remain removable. An edit preserves the listing ID, so saved properties and open comparisons pick up the saved figures, including in other tabs of the same browser profile.
 
 Select two or three saved properties to compare costs, returns, and risk flags. Comparison charts show Flip profit in dollars or Hold net yield in percent. Deal Detail lets you vary repairs and either resale price or monthly rent, with an exact values table next to the chart.
 

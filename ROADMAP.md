@@ -1,10 +1,10 @@
 # Investor Marketplace delivery roadmap
 
-**Current position.** B0–B4 are complete. B5 Comparison and Sensitivity is ready for review. B6–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
+**Current position.** B0–B5 are complete. B6 Private Catalog and Listing Editing is ready for review. B7–B9 are planned. The [implementation plan](PLAN.md#1-requirements-and-success-criteria) defines R1–R14 and the [data report](DATA_REPORT.md) records the supplied batch and its limitations.
 
 ## Dependencies
 
-An arrow means the preceding block must pass its exit checks before the next block starts. Without parallel work, follow the numbered order. After B3, the shortlist and comparison work can proceed alongside the shared catalog and alerts work. Visual refinement starts after both are functional.
+An arrow means the preceding block must pass its exit checks before the next block starts. Without parallel work, follow the numbered order. After B3, shortlist and comparison can proceed alongside the private catalog and alerts work. Visual refinement starts after both are functional.
 
 ```mermaid
 flowchart TD
@@ -13,7 +13,7 @@ flowchart TD
     B2 --> B3["B3 · Browse and deal detail"]
     B3 --> B4["B4 · Persistent shortlist"]
     B4 --> B5["B5 · Comparison and sensitivity"]
-    B3 --> B6["B6 · Shared catalog and listing admin"]
+    B3 --> B6["B6 · Private catalog and listing editing"]
     B6 --> B7["B7 · Saved searches and alerts"]
     B5 --> B8["B8 · Visual refinement"]
     B7 --> B8
@@ -33,7 +33,7 @@ npm test
 npm run build
 ```
 
-The build includes type checking. For blocks with browser changes, run `npm run test:e2e` on desktop Chromium and its mobile viewport project. Add focused API and database test scripts in B6 and run them for every subsequent change that touches the shared catalog or alerts.
+The build includes type checking. For browser changes, run `npm run test:e2e` on desktop Chromium and its mobile viewport project. Rerun the private catalog workflows whenever import, persistence, or alerts change.
 
 ## B0 · Project foundation
 
@@ -85,7 +85,7 @@ The build includes type checking. For blocks with browser changes, run `npm run 
 
 - Tests cover repeated Save or Remove, an empty shortlist, a missing saved listing, a listing that changes status, invalid stored data and unsupported versions, and blocked or failed storage writes with an in-memory recovery state.
 - Browser coverage saves three listings, refreshes and removes one. Verify persistence across reopening the same browser profile and that strategy or filter changes leave saved IDs intact.
-- Keep the saved-ID reconciliation checks when B6 connects the shared catalog.
+- Keep the saved-ID reconciliation checks when B6 connects the private catalog.
 
 ## B5 · Comparison and sensitivity
 
@@ -101,25 +101,30 @@ Run `npm test -- src/domain/finance/sensitivity.test.ts src/features/shortlist/c
 - For both strategies, verify that Repairs +20% changes repairs alone and that chart and table values agree with the finance engine. Cover zero or missing repairs and negative or unavailable outcomes. Check that the combined scenario applies the repair change only once.
 - In both browser viewports, compare three saved deals and explain a material difference using the cost, return, or sensitivity values. Exact values must be readable without hover.
 
-## B6 · Shared catalog and listing admin
+## B6 · Private catalog and listing editing
 
-**Deliver** the hosting and persistence decision for the shared catalog, a seed from the validated dataset, authenticated and authorized publication, and an admin form to add, preview, edit, and publish listings. Validate API payloads with Zod, reuse B1 listing field constraints, and expose stable listing IDs and committed revisions. This block completes R13.
+**Verification.** All 225 Vitest tests and 26 desktop and mobile Playwright tests passed. Import tests cover the supplied JSON and CSV, malformed files, duplicate handling, and partial updates. The browser flows verify replacement, add-on imports with skip or update selected, shortlist retention, stale-preview rejection, and the browser-only data boundary.
+
+Run `npm test -- src/domain/properties/catalog-import.test.ts src/features/catalog/listing-form.test.ts` or `npm run test:e2e -- tests/e2e/private-catalog.spec.ts` for the focused checks.
+
+**Deliver** a static site and one private workspace per browser profile and origin. Import JSON or CSV with a preview, add and edit listings locally, and download a JSON backup. Reuse B1 field constraints and keep stable listing IDs through edits. This block completes R13.
 
 **Exit checks**
 
-- API and persistence integration tests show that valid creates and edits commit atomically, invalid or unauthorized writes fail, and concurrent stale edits cannot overwrite a newer revision.
-- An admin can publish a listing. Browse and Detail reflect the shared record. After the shortlist work is integrated, verify that existing saved IDs resolve to the new version and an open comparison recalculates from updated inputs.
-- Use test accounts and an isolated test catalog. Verify that seeding can be retried without duplicating listings.
+- Verify that incomplete or rejected imports preserve the current catalog and that a valid replacement requires confirmation and starts a new shortlist.
+- Verify that additions keep the shortlist, skip or update existing IDs as selected, preserve fields omitted from updates, and reject a preview made before a concurrent edit.
+- Confirm that edits update Browse, Detail, and open comparisons in the same browser profile. A stale edit must preserve the draft for review.
+- Verify that selected files and listing edits stay off the network and that another browser profile starts with its own catalog.
 
 ## B7 · Saved searches and alerts
 
-**Deliver** named saved searches, rerun and edit actions, an alert toggle, and a persisted in-app inbox. Save strategy, scenario, filters, and assumptions with each search. Reuse Browse match rules and evaluate new published revisions from B6. This block completes R12.
+**Deliver** named saved searches, rerun and edit actions, an alert toggle, and a browser-local inbox scoped to the workspace. Save strategy, scenario, filters, and assumptions with each search. Reuse Browse match rules and evaluate local listing changes. This block completes R12.
 
 **Exit checks**
 
-- API and domain tests verify owner isolation, a snapshot that survives unrelated Browse changes, no alerts for existing matches on setup or re-enable, and one alert when a listing newly matches.
-- Test edits that remain matching, leave the match set, or re-enter on a later revision, plus publish retries and paused searches. Confirm that replay of the same revision does not create duplicate alerts.
-- Browser or integration coverage saves a search, signs Maya out, publishes a qualifying revision as admin, then signs Maya back in. Maya can open the listing from the alert and the read state survives reload.
+- Verify workspace isolation, a search snapshot independent of Browse changes, and one alert when a listing newly matches.
+- Test existing matches, leaving and re-entering the match set, paused searches, and revision replay.
+- Save a search and make a qualifying local edit. Maya can open the listing from the alert, and the alert and its read state survive reload.
 
 ## B8 · Visual refinement
 
@@ -137,6 +142,6 @@ Run `npm test -- src/domain/finance/sensitivity.test.ts src/features/shortlist/c
 
 **Exit checks**
 
-- Run all static checks, Vitest, API/database tests, the production build, and desktop/mobile Playwright. Verify sign-in, admin publication, alert delivery, direct listing links, and recovery from storage and data failures.
+- Run all static checks, Vitest, the production build, and desktop/mobile Playwright. Verify local import, edits, in-app alerts, direct listing links, and recovery from storage and data failures.
 - Reconcile the supplied batch and published financial examples. Run timed sessions on the supplied 30 listings and a separate batch of roughly 40. Record whether Maya can see where to start within 30 seconds, explain a deal within one minute, and select three defensible leads within ten minutes. A reviewer who finds fewer viable deals should be able to explain why.
 - Confirm that README setup, financial assumptions, architecture, and decisions match the actual release. Record any open issues and resolve those affecting calculation accuracy, permissions, alert delivery, or the core journey.

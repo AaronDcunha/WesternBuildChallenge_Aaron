@@ -2,7 +2,7 @@
 
 ## What the files contain
 
-The two files represent one synthetic snapshot of 30 listings. Each has identical headers and record order. All 540 field values matched after parsing the CSV numeric cells. Every JSON record has all 18 keys. There are 30 unique IDs, 30 distinct normalized property addresses, and 27 unique ZIP codes. The snapshot has no blank or null cells and no nonpositive asking prices, ARVs, repair estimates, or rent estimates. Nine listings have fractional bathrooms. Keep the supplied JSON as the application source and keep the CSV as the original reference. [JSON source](data/properties.json), [CSV source](data/properties.csv).
+The two files represent one synthetic snapshot of 30 listings. Each has identical headers and record order. All 540 field values matched after parsing the CSV numeric cells. Every JSON record has all 18 keys. There are 30 unique IDs, 30 distinct normalized property addresses, and 27 unique ZIP codes. The snapshot has no blank or null cells and no nonpositive asking prices, ARVs, repair estimates, or rent estimates. Nine listings have fractional bathrooms. The app bundles the JSON as its starting sample. Both files work as import templates. [JSON source](data/properties.json), [CSV source](data/properties.csv).
 
 | Field | Observed data | Use in the app |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Compared the CSV header to the JSON keys and reconciled rows by position and ID,
 
 ## B1 validation report
 
-The bundled JSON adapter returned **30 listings, 30 unique IDs, and zero diagnostics**. The integration test compared all **540 values** against the corresponding CSV rows and confirmed the availability counts of 17 Active, 8 New, and 5 Pending. The CSV comparison is a test of the supplied snapshot. The application adapter reads JSON.
+At B1, the bundled JSON adapter returned **30 listings, 30 unique IDs, and zero diagnostics**. The integration test compared all **540 values** against the corresponding CSV rows and confirmed the availability counts of 17 Active, 8 New, and 5 Pending. The current browser importer supports both formats.
 
 After switching the field parsers to Zod, the focused Vitest run passed 65 cases (64 validator cases and one adapter integration case). The full run passed 73 cases. The tests also verify that a blank repair value and a boolean asking price stay unavailable.
 
@@ -129,3 +129,9 @@ npm run build
 ```
 
 [Worked example tests](src/domain/finance/evaluate-deal.test.ts), [ranking tests](src/domain/finance/rank-deals.test.ts), [catalog finance integration test](tests/integration/catalog-finance.test.ts).
+
+## B6 browser imports
+
+New listings require a text ID and street address. Replacement uses the file as a complete catalog. Adding retains the existing workspace and shortlist. Add-on imports compare IDs after trimming whitespace. Matching IDs can be skipped or updated from valid supplied fields. A JSON update row can omit the address when its ID already exists. Blank, invalid, and omitted fields preserve the current values, while valid zero repairs can update an estimate. Matching by address remains advisory.
+
+Equivalent repeats inside one file collapse to a single row. Conflicting rows for the same ID are excluded from that import. An unchanged update leaves its listing revision intact. The supplied 30-record files remain unchanged. [Import workflow](README.md#private-catalog) · [Import tests](src/domain/properties/catalog-import.test.ts)

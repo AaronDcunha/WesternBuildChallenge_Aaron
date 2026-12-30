@@ -37,6 +37,7 @@ const browseContext = z.object({
     .string()
     .refine((search) => search === '' || search.startsWith('?')),
   rank: z.int().positive().nullable(),
+  catalogRevision: z.int().nonnegative().optional(),
   strategy: z.enum(['flip', 'hold']),
   scenario: z.enum(['base', 'repairs-plus-20', 'downside']),
   assumptionsKey: z.string(),
@@ -45,8 +46,10 @@ const browseContext = z.object({
 /** Resolves direct links, evaluates the chosen strategy, and offers a return to Browse. */
 export function PropertyDetailPage({
   listings,
+  catalogRevision,
 }: {
   listings: readonly Listing[];
+  catalogRevision?: number;
 }) {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -102,6 +105,7 @@ export function PropertyDetailPage({
   const stressSummary = dealSummary(stress);
   const rank =
     context?.strategy === strategy &&
+    context.catalogRevision === catalogRevision &&
     context.scenario === scenario &&
     context.assumptionsKey === JSON.stringify(assumptions)
       ? context.rank

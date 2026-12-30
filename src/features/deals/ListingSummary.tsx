@@ -12,6 +12,7 @@ interface ListingSummaryProps {
   scenario?: Scenario;
   rank?: number | null;
   browseSearch?: string;
+  catalogRevision?: number;
 }
 
 /** Shares listing identity and availability across result rows and saved-property cards. */
@@ -21,6 +22,7 @@ export function ListingSummary({
   scenario = 'base',
   rank = null,
   browseSearch,
+  catalogRevision,
 }: ListingSummaryProps) {
   const assumptions = useScreening((state) => state.assumptions);
   const location = listingLocation(listing);
@@ -40,6 +42,7 @@ export function ListingSummary({
             ? undefined
             : {
                 browseSearch,
+                catalogRevision,
                 rank,
                 strategy,
                 scenario,

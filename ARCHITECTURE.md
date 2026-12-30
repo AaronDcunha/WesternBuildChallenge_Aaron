@@ -1,43 +1,35 @@
 # Investor Marketplace architecture
 
-The current implementation is a Vite client with React, strict TypeScript, and hash routing. [PLAN.md](PLAN.md) describes the data, financial, catalog, and alert layers planned for later phases.
+The app uses React, Vite, strict TypeScript, and hash routing. A static host serves the app and synthetic sample. The browser owns file import, listing edits, and persistence. [PLAN.md](PLAN.md) covers the remaining blocks, and [DECISIONS.md](DECISIONS.md) records the hosting choice.
 
-| Path                            | Current responsibility                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `src/main.tsx`                  | Browser bootstrap and hash router.                                             |
-| `src/app/`                      | App shell, route composition, and navigation tests.                            |
-| `src/domain/properties/`        | Normalized listings, pure batch validation, and diagnostics.                   |
-| `src/domain/finance/`           | Validated assumptions, strategy calculations, sensitivity, and ranking.        |
-| `src/features/browse/`          | URL query, TanStack row model, filters, and responsive result views.           |
-| `src/features/property-detail/` | Listing lookup, scenario breakdown, and sensitivity controls and exact values. |
-| `src/features/shortlist/`       | Shared save/remove, saved properties, and comparison rows and selection UI.    |
-| `src/features/assumptions/`     | Shared assumptions editor and scenario controls.                               |
-| `src/features/deals/`           | Strategy controls, listing summary, and shared financial charts.               |
-| `src/state/`                    | Scoped Zustand stores and versioned browser storage validation.                |
-| `src/data/`                     | Loads the bundled JSON through the catalog validation boundary.                |
-| `src/components/ui/`            | Reusable presentation components that accept values through props.             |
-| `src/components/layout/`        | Marketplace shell, navigation, and vertical layout primitives.                 |
-| `src/styles/components.css`     | Shared shell, layout, and UI rules backed by theme tokens.                     |
-| `src/styles/theme.css`          | Shared semantic theme values.                                                  |
-| `src/styles/index.css`          | Tailwind integration, token mappings, and document-level styles.               |
-| `src/dev/`                      | Development-only theme preview.                                                |
-| `tests/`                        | Vitest setup and Playwright tests against the production build.                |
-| `data/`                         | Original synthetic input files.                                                |
+| Path                                                      | Responsibility                                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/app/`                                                | Route composition and the app boundary for the active workspace.                          |
+| `src/domain/properties/`                                  | Listing fields, pure normalization, import parsing, diagnostics, and snapshot validation. |
+| `src/domain/finance/`                                     | Assumptions, strategy calculations, sensitivity, and rankings.                            |
+| `src/data/`                                               | IndexedDB transactions, sample workspace, and cross-tab snapshot refresh.                 |
+| `src/features/catalog/`                                   | Import preview and confirmation, download, searchable inventory, and listing edits.       |
+| `src/features/browse/`                                    | Hash query, TanStack row model, filters, and responsive results.                          |
+| `src/features/property-detail/` and `src/features/deals/` | Detail breakdown, sensitivity, chart components, and listing summary.                     |
+| `src/features/shortlist/`                                 | Save/remove, saved properties, and comparison views.                                      |
+| `src/features/assumptions/` and `src/state/`              | Shared scenario controls, Zustand state, and versioned browser preferences.               |
+| `src/components/` and `src/styles/`                       | Reusable UI, layout components, and theme tokens.                                         |
+| `src/dev/`, `tests/`, and `data/`                         | Theme preview, tests, and the original synthetic sources.                                 |
 
-The browser loads the app shell and resolves Browse, Property Detail, Shortlist, or the fallback route through the hash router. These screens share the bundled catalog loaded at the app boundary. The development preview currently displays the tokens live as `theme.css` changes. Interactive token editing comes with visual refinement.
+`App.tsx` composes the shell and pages through shared layout and UI components. Use named props for layout and presentation options and semantic values from `theme.css`. Feature-specific styling stays with the feature. See [AGENTS.md](AGENTS.md) for naming, import boundaries, and test conventions.
 
-`App.tsx` supplies the app title, navigation links, and routed content to `AppShell`. Pages compose shared layout and controls with named options such as stack gap, panel density, and text tone. Adjust global values in `theme.css`, shared component rules in `components.css`, and feature-specific layout in the feature stylesheet. The route files are linted for direct styling props.
+## Private catalog
 
-`loadBundledCatalog()` delegates to `normalizeCatalog(unknown)` and returns listings plus structured diagnostics. The domain validator uses Zod to parse raw JSON fields individually. A listing requires a stable text ID and street address. Optional fields retain a null value and emit a diagnostic when missing or invalid. Financial schemas accept numeric inputs directly, and the listing carries each amount's availability reason into the later calculation layer. Diagnostics use one-based source rows. Repeated normalized rows collapse by ID. Conflicting rows quarantine that ID, and address matches across IDs produce a warning while retaining both properties.
+A file picker supplies files to the browser’s import parser. `normalizeCatalog(unknown)` uses Zod to validate fields independently and returns normalized rows plus diagnostics. Invalid or absent amounts stay unavailable. Equivalent duplicates collapse by ID, conflicting IDs stay out of the catalog, and duplicate addresses are advisory. Only supported source fields are stored.
 
-The finance domain takes normalized listings and Zod-validated assumptions. Its evaluator returns unrounded metrics, with an explicit issue when an input is unavailable or the result cannot be represented. Each scenario starts from the source estimates. The ranker evaluates its batch once per listing before ordering by return, estimated profit or NOI, and stable ID.
+The app boundary loads the active workspace from IndexedDB and shares one normalized snapshot across routes. The bundled sample is the starting workspace for an empty browser. The import planner prepares an ID-based merge or a complete replacement and shows the counts before saving. A merge can skip matching IDs or patch only their valid supplied fields. A replacement assigns a new workspace ID and shortlist. A merge keeps the workspace ID and advances the revision of changed listings. IndexedDB validates the expected version and writes in one transaction. BroadcastChannel sends a change notification so other tabs read the committed snapshot from the browser database.
 
-Browse starts from the order recommended for the active scenario and assumptions. TanStack applies URL filters and optional column sorting. Removing rows preserves the relative recommended order and recalculates visible rank numbers. Desktop table and mobile cards share the resulting rows and field formatters. Missing costs and returns remain excluded from their respective numeric filters. Detail uses the same evaluator for its Base and stress figures and the current scenario breakdown. The Browse rank remains visible while its original scenario, strategy, and assumptions still match. Scroll restoration is keyed to the browser history entry.
+The catalog feature previews the same pure import plan it sends to storage. The plan separates rows rejected or collapsed within the file from existing IDs skipped during the merge. The preview subtitle adds both counts, and the merge breakdown shows skipped matches. Equivalent updates are omitted, so an import with no effective changes writes no revision and broadcasts no catalog change.
 
-[marketplace-config.ts](src/domain/marketplace-config.ts) is the code-level source for catalog bounds, assumption ranges, screening defaults, and scenario multipliers. The catalog validator and financial engine share the listing amount ceiling. The catalog validator also uses the configured bathroom count and build-year bounds. The assumptions schema reads its finance bounds from the same file and validates the configured defaults. If defaults or scenarios change, reconcile the worked examples and expected catalog results with the new settings.
+The public build blocks runtime connection requests and form submissions. Export creates a local JSON download of current listing fields and IDs. Browse query state and deep links use URL fragments. Private searches and listing IDs may appear in a copied URL fragment. The catalog itself is stored by site origin and browser profile.
 
-Two Zustand stores are scoped to the app and hydrated before its routes render. Both use the same versioned browser storage boundary with independent keys and Zod payload validation. The shortlist persists IDs in most-recent-first order and resolves current listing facts and statuses on each render. Screening preferences persist the applied assumptions and default strategy. An explicit URL strategy takes precedence. The selected scenario and compare IDs live in session state. An unsupported storage version is preserved. After a failed initial read, changes stay in memory until reload to protect any unseen data. Failed writes keep the in-memory edits and can retry on the next real change. Tabs keep their own session state and simultaneous writes to the same origin use the most recent write.
+## Screening
 
-Browse and Shortlist share the listing summary, and Browse, Deal Detail, and Shortlist reuse the save/remove control and the screening form. The sensitivity series varies one modeled USD input by calling the finance evaluator for each point. The comparison model prepares chart series and exact values together. Recharts is lazy-loaded for the financial charts, with theme tokens for series colors and exact data available in HTML next to each chart.
+The finance domain evaluates a normalized listing with validated assumptions and a scenario. It returns unrounded metrics and explicit reasons for unavailable figures. The ranker orders eligible listings by strategy return, profit or NOI, then stable ID. Browse feeds those results through TanStack’s filters and optional column sorting before rendering table and cards. A Browse rank on Deal Detail is tied to the catalog revision, scenario, strategy, and assumptions. The same evaluator feeds the exact numbers and lazy-loaded Recharts visuals.
 
-See [AGENTS.md](AGENTS.md) for import boundaries, naming, and test conventions.
+[marketplace-config.ts](src/domain/marketplace-config.ts) owns source bounds, finance defaults, ranges, and stress multipliers. Browser-local preferences and shortlist state use Zustand with versioned storage. The shortlist persists listing IDs per catalog, and applied assumptions persist per browser and site. Compare selections and the active scenario belong to the current session.

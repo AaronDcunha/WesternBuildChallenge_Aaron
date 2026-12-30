@@ -16,7 +16,13 @@ import {
 import { useBrowseTable } from './browse-table';
 
 /** Orchestrates the Browse URL, filters, and shared table/card row model. */
-export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
+export function BrowsePage({
+  catalog,
+  catalogRevision,
+}: {
+  catalog: ListingCatalog;
+  catalogRevision?: number;
+}) {
   const [params, setParams] = useSearchParams();
   const { search } = useLocation();
   const [resetVersion, setResetVersion] = useState(0);
@@ -107,6 +113,7 @@ export function BrowsePage({ catalog }: { catalog: ListingCatalog }) {
         {...results}
         query={query}
         browseSearch={search}
+        catalogRevision={catalogRevision}
         onSort={(sort) => updateQuery({ sort })}
       />
     </Stack>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { catalogConfig } from '../marketplace-config';
+import { listingFields as schema, listingIdSchema } from './listing-fields';
 import type {
   CatalogDiagnostic,
   FieldIssue,
@@ -17,37 +17,6 @@ interface ParsedRow {
   readonly row: number;
   readonly listing: Listing | null;
   readonly diagnostics: readonly CatalogDiagnostic[];
-}
-
-const nonemptyText = z.string().trim().min(1);
-const stateCode = nonemptyText.regex(/^[a-z]{2}$/i).toUpperCase();
-const zipCode = nonemptyText.regex(/^\d{5}(?:-\d{4})?$/);
-
-const positiveAmountUsd = z
-  .number()
-  .positive()
-  .max(catalogConfig.maxListingAmountUsd);
-const repairAmountUsd = z
-  .number()
-  .nonnegative()
-  .max(catalogConfig.maxListingAmountUsd)
-  .transform(canonicalizeZero);
-
-const bathCount = z
-  .number()
-  .nonnegative()
-  .max(catalogConfig.maxBathCount)
-  .transform(canonicalizeZero);
-const positiveInteger = z.int().positive();
-const nonnegativeInteger = z.int().nonnegative().transform(canonicalizeZero);
-const year = z
-  .int()
-  .min(catalogConfig.yearBuilt.min)
-  .max(catalogConfig.yearBuilt.max);
-
-/** Normalizes signed zero for amounts and counts before duplicate checks and display. */
-function canonicalizeZero(value: number): number {
-  return value === 0 ? 0 : value;
 }
 
 /** Narrows raw input to a plain field object, including null-prototype objects. */
@@ -125,14 +94,14 @@ function parseRow(input: unknown, row: number): ParsedRow {
     return { value: null, reason: missing ? 'missing' : 'invalid' };
   }
 
-  id = read('id', 'id', nonemptyText).value;
-  const address = read('address', 'address', nonemptyText).value;
+  id = read('id', 'id', listingIdSchema).value;
+  const address = read('address', 'address', schema.address).value;
 
   if (id === null || address === null) {
     return { id, row, listing: null, diagnostics };
   }
 
-  const statusLabel = read('status', 'status', nonemptyText).value;
+  const statusLabel = read('status', 'status', schema.status).value;
   const status = statusLabel === null ? null : listingStatus(statusLabel);
 
   if (status?.kind === 'unknown') {
@@ -147,33 +116,34 @@ function parseRow(input: unknown, row: number): ParsedRow {
   const listing: Listing = {
     id,
     address,
-    city: read('city', 'city', nonemptyText).value,
-    state: read('state', 'state', stateCode).value,
-    zip: read('zip', 'zip', zipCode).value,
+    city: read('city', 'city', schema.city).value,
+    state: read('state', 'state', schema.state).value,
+    zip: read('zip', 'zip', schema.zip).value,
 
-    propertyType: read('property_type', 'propertyType', nonemptyText).value,
-    beds: read('beds', 'beds', nonnegativeInteger).value,
-    baths: read('baths', 'baths', bathCount).value,
-    areaSqft: read('sqft', 'areaSqft', positiveInteger).value,
-    yearBuilt: read('year_built', 'yearBuilt', year).value,
-    lotAreaSqft: read('lot_sqft', 'lotAreaSqft', positiveInteger).value,
+    propertyType: read('property_type', 'propertyType', schema.property_type)
+      .value,
+    beds: read('beds', 'beds', schema.beds).value,
+    baths: read('baths', 'baths', schema.baths).value,
+    areaSqft: read('sqft', 'areaSqft', schema.sqft).value,
+    yearBuilt: read('year_built', 'yearBuilt', schema.year_built).value,
+    lotAreaSqft: read('lot_sqft', 'lotAreaSqft', schema.lot_sqft).value,
 
-    askingPriceUsd: read('list_price', 'askingPriceUsd', positiveAmountUsd),
-    arvEstimateUsd: read('arv_estimate', 'arvEstimateUsd', positiveAmountUsd),
+    askingPriceUsd: read('list_price', 'askingPriceUsd', schema.list_price),
+    arvEstimateUsd: read('arv_estimate', 'arvEstimateUsd', schema.arv_estimate),
     repairEstimateUsd: read(
       'repair_estimate',
       'repairEstimateUsd',
-      repairAmountUsd,
+      schema.repair_estimate,
     ),
     monthlyRentEstimateUsd: read(
       'rent_estimate_monthly',
       'monthlyRentEstimateUsd',
-      positiveAmountUsd,
+      schema.rent_estimate_monthly,
     ),
 
-    daysListed: read('days_listed', 'daysListed', nonnegativeInteger).value,
+    daysListed: read('days_listed', 'daysListed', schema.days_listed).value,
     status,
-    source: read('source', 'source', nonemptyText).value,
+    source: read('source', 'source', schema.source).value,
   };
 
   return { id, row, listing, diagnostics };

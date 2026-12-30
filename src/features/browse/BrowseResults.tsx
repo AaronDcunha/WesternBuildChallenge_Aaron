@@ -13,13 +13,14 @@ interface BrowseResultsProps {
   fields: ReturnType<typeof getBrowseFields>;
   query: BrowseQuery;
   browseSearch: string;
+  catalogRevision?: number;
   missingCostCount: number;
   onSort: (sort: BrowseSort | null) => void;
 }
 
 type ListingResultsProps = Pick<
   BrowseResultsProps,
-  'rows' | 'fields' | 'browseSearch'
+  'rows' | 'fields' | 'browseSearch' | 'catalogRevision'
 >;
 
 function displayValue(
@@ -34,9 +35,11 @@ function displayValue(
 function BrowseListing({
   row,
   browseSearch,
+  catalogRevision,
 }: {
   row: BrowseRow;
   browseSearch: string;
+  catalogRevision?: number;
 }) {
   const { listing, evaluation, rank } = row;
 
@@ -48,6 +51,7 @@ function BrowseListing({
         scenario={evaluation.scenario}
         rank={rank}
         browseSearch={browseSearch}
+        catalogRevision={catalogRevision}
       />
       <ShortlistAction id={listing.id} label={listing.address} />
     </Stack>
@@ -75,6 +79,7 @@ function DesktopResults({
   rows,
   fields,
   browseSearch,
+  catalogRevision,
   sort,
   onSort,
 }: ListingResultsProps & {
@@ -112,7 +117,11 @@ function DesktopResults({
           {rows.map((row) => (
             <tr key={row.listing.id}>
               <th scope="row">
-                <BrowseListing row={row} browseSearch={browseSearch} />
+                <BrowseListing
+                  row={row}
+                  browseSearch={browseSearch}
+                  catalogRevision={catalogRevision}
+                />
               </th>
               {fields.map((field) => (
                 <td key={field.id}>{displayValue(field, row)}</td>
@@ -126,12 +135,21 @@ function DesktopResults({
 }
 
 /** Presents the same ordered listing fields as mobile-friendly cards. */
-function MobileResults({ rows, fields, browseSearch }: ListingResultsProps) {
+function MobileResults({
+  rows,
+  fields,
+  browseSearch,
+  catalogRevision,
+}: ListingResultsProps) {
   return (
     <ul aria-label="Matching properties" className="browse-cards">
       {rows.map((row) => (
         <Panel as="li" key={row.listing.id} density="compact">
-          <BrowseListing row={row} browseSearch={browseSearch} />
+          <BrowseListing
+            row={row}
+            browseSearch={browseSearch}
+            catalogRevision={catalogRevision}
+          />
           <dl className="browse-card-fields">
             {fields.map((field) => (
               <div key={field.id}>
@@ -152,6 +170,7 @@ export function BrowseResults({
   fields,
   query,
   browseSearch,
+  catalogRevision,
   missingCostCount,
   onSort,
 }: BrowseResultsProps) {
@@ -230,6 +249,7 @@ export function BrowseResults({
             rows={rows}
             fields={fields}
             browseSearch={browseSearch}
+            catalogRevision={catalogRevision}
             sort={query.sort}
             onSort={onSort}
           />
@@ -237,6 +257,7 @@ export function BrowseResults({
             rows={rows}
             fields={fields}
             browseSearch={browseSearch}
+            catalogRevision={catalogRevision}
           />
         </>
       )}

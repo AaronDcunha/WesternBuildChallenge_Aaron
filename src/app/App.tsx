@@ -1,12 +1,16 @@
-import { Outlet, Route, Routes } from 'react-router';
+import type { ReactNode } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { Stack } from '@/components/layout/Stack';
 import { PageIntro } from '@/components/ui/PageIntro';
+import { Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
 import { loadBundledCatalog } from '@/data/bundled-catalog';
 import { ThemePreviewPage } from '@/dev/ThemePreviewPage';
+import type { useBrowserWorkspace } from '@/data/use-browser-workspace';
 import type { ListingCatalog } from '@/domain/properties/listing';
 import { BrowsePage } from '@/features/browse/BrowsePage';
+import { CatalogPage } from '@/features/catalog/CatalogPage';
 import { PropertyDetailPage } from '@/features/property-detail/PropertyDetailPage';
 import { ShortlistFeedback } from '@/features/shortlist/ShortlistFeedback';
 import { ShortlistPage } from '@/features/shortlist/ShortlistPage';
@@ -15,16 +19,19 @@ import { ScreeningProvider } from '@/state/ScreeningProvider';
 import { useShortlist } from '@/state/shortlist-context';
 import { useRouteScroll } from './use-route-scroll';
 
-const bundledCatalog = loadBundledCatalog();
+const bundledCatalog =
+  import.meta.env.MODE === 'test' ? loadBundledCatalog() : undefined;
+type LocalCatalog = ReturnType<typeof useBrowserWorkspace>;
 
 /** Renders shared navigation and the active route, with a theme link in development builds. */
-function AppLayout() {
+function AppLayout({ local }: { local?: LocalCatalog }) {
   useRouteScroll();
   const savedCount = useShortlist((state) => state.savedIds.length);
 
   const navigation = [
     { label: 'Browse', to: '/', end: true },
     { label: 'Shortlist', to: '/shortlist', count: savedCount },
+    ...(local ? [{ label: 'My catalog', to: '/catalog' }] : []),
     ...(import.meta.env.DEV
       ? [{ label: 'Theme preview', to: '/dev/theme' }]
       : []),
@@ -34,6 +41,12 @@ function AppLayout() {
     <AppShell title="Investor Marketplace" navigation={navigation}>
       <Stack gap="compact">
         <ShortlistFeedback />
+        {local?.unavailable && (
+          <Text role="alert">
+            Browser catalog storage is unavailable. Import and editing are
+            paused.
+          </Text>
+        )}
         <Outlet />
       </Stack>
     </AppShell>
@@ -56,23 +69,60 @@ function NotFoundPage() {
 /** Defines the marketplace routes, including unknown-path recovery and the development-only preview. */
 export function App({
   catalog = bundledCatalog,
+  local,
 }: {
   catalog?: ListingCatalog;
+  local?: LocalCatalog;
 }) {
+  /** Keeps catalog-dependent pages out of a false not-found state while storage opens. */
+  function catalogRoute(render: (ready: ListingCatalog) => ReactNode) {
+    if (catalog) return render(catalog);
+    return (
+      <PageIntro
+        title="Loading catalog…"
+        description="Opening listings in this browser."
+      />
+    );
+  }
+
   return (
-    <ShortlistProvider>
+    <ShortlistProvider workspaceId={local?.workspace?.id}>
       <ScreeningProvider>
         <Routes>
-          <Route element={<AppLayout />}>
-            <Route index element={<BrowsePage catalog={catalog} />} />
+          <Route element={<AppLayout local={local} />}>
+            <Route
+              index
+              element={catalogRoute((ready) => (
+                <BrowsePage
+                  catalog={ready}
+                  catalogRevision={local?.workspace?.revision}
+                />
+              ))}
+            />
             <Route
               path="properties/:id"
-              element={<PropertyDetailPage listings={catalog.listings} />}
+              element={catalogRoute((ready) => (
+                <PropertyDetailPage
+                  listings={ready.listings}
+                  catalogRevision={local?.workspace?.revision}
+                />
+              ))}
             />
             <Route
               path="shortlist"
-              element={<ShortlistPage listings={catalog.listings} />}
+              element={catalogRoute((ready) => (
+                <ShortlistPage listings={ready.listings} />
+              ))}
             />
+            {local && (
+              <>
+                <Route path="catalog" element={<CatalogPage local={local} />} />
+                <Route
+                  path="admin/listings"
+                  element={<Navigate to="/catalog" replace />}
+                />
+              </>
+            )}
 
             {import.meta.env.DEV && (
               <Route path="dev/theme" element={<ThemePreviewPage />} />

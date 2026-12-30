@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.marketplace/
 *.tsbuildinfo
 npm-debug.log*
 coverage/
